@@ -66,6 +66,25 @@ are made and compared only in Playwright's Docker image:
 Until goldens exist, those tests are skipped with a message; after that, a
 missing golden fails. `npm run test:e2e` runs everything except the goldens.
 
+## Responsive check
+
+`npm run test:responsive` (about 15 minutes; also runs in CI) renders every
+design, every sample card and both sides in the page structure of Anki desktop
+(1280, 1920 and 800 px wide) and of AnkiDroid (360 and 412 px phones, an 800 px
+tablet), and audits each page:
+
+- **Errors fail the run:** sideways scrolling, text cut off or covered, images
+  squashed or broken, assets that fail to load. To accept one deliberately, add
+  it to `e2e/responsive/known-issues.json` with a note.
+- **Warnings are printed and attached to the report:** text contrast below WCAG
+  AA (measured on the screenshot, so it sees photos and gradients), text
+  overlapping text, words broken mid-word, cut-off placeholders, small text or
+  tap targets on phones, nested scroll areas.
+
+Each check has a red/green test in `e2e/layout-audit.spec.js`: a fixture with
+the problem must give exactly that finding, and the same fixture without it
+must give none.
+
 ## Usage
 
 1. Open the Anki Card Designer in your browser.

@@ -60,6 +60,9 @@ jobs:
         run: npx playwright test --project=chromium
       - name: Screenshot goldens
         run: npx playwright test --project=goldens ${{ inputs.update_snapshots && '--update-snapshots' || '' }}
+      - name: Responsive layout audit (every design, phone to desktop)
+        if: ${{ !cancelled() }}
+        run: npx playwright test --project=responsive
       - name: Upload report
         if: always()
         uses: actions/upload-artifact@v4

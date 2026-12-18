@@ -18,7 +18,7 @@ export default defineConfig({
       // Behaviour tests: run anywhere.
       name: 'chromium',
       use: { browserName: 'chromium' },
-      testIgnore: /\.goldens\.spec\.js$/,
+      testIgnore: /\.(goldens|responsive)\.spec\.js$/,
     },
     {
       // Screenshot goldens: compared only in Playwright's Docker image
@@ -27,6 +27,12 @@ export default defineConfig({
       use: { browserName: 'chromium' },
       testMatch: /\.goldens\.spec\.js$/,
       snapshotPathTemplate: '{testDir}/goldens/__goldens__/{testFileName}/{arg}{ext}',
+    },
+    {
+      // Layout audit of every design at phone, tablet and desktop sizes (~10 min).
+      name: 'responsive',
+      use: { browserName: 'chromium' },
+      testMatch: /\.responsive\.spec\.js$/,
     },
   ],
   webServer: {
