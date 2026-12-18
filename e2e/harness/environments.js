@@ -56,12 +56,13 @@ video { max-width: 100%; }
 
 // The designer's sample notes render audio as <audio class="dn"> plus a
 // .play-button (src/domain/sampleNote.js), and the designer preview supplies
-// these two rules for that markup (Tachyons' .dn and src/preview/frameDocument.js).
+// these rules for that markup (Tachyons' .dn and src/preview/frameDocument.js).
 // Real Anki renders [sound:…] as its own replay button instead, so this markup
 // is the designer's, not Anki's; it is styled the same way here so the harness
-// matches what the designer shows.
+// matches what the designer shows. Scoped to that markup only: a design's own
+// use of Tachyons classes gets no help here, as in Anki.
 export const SAMPLE_MARKUP_CSS = `
-.dn { display: none; }
+audio.dn { display: none; }
 .play-button {
   color: inherit; background-color: transparent; border: none; z-index: inherit;
   cursor: inherit; text-shadow: inherit; line-height: inherit;
