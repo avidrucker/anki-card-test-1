@@ -52,8 +52,19 @@ export async function isolateFromNetwork(page) {
   );
 }
 
+export const previewFrame = (page) => page.frameLocator('iframe[title="Card preview"]');
+
+/** Wait until the preview frame shows the latest render the app sent it. */
+export async function waitForPreview(page) {
+  const frame = page.locator('iframe[title="Card preview"]');
+  await expect(frame).toHaveAttribute('data-render-id', /\d+/);
+  const expected = await frame.getAttribute('data-render-id');
+  await expect(previewFrame(page).locator('html')).toHaveAttribute('data-render-id', expected);
+}
+
 /** Wait until fonts and images in the page (and same-origin frames) have settled. */
 export async function waitForStableRender(page) {
+  await waitForPreview(page);
   for (const frame of page.frames()) {
     await frame.evaluate(async () => {
       await document.fonts.ready;

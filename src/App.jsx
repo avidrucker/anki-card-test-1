@@ -11,6 +11,7 @@ import {
 import prettier from "prettier/standalone";
 import htmlParser from "prettier/plugins/html";
 import cssParser from "prettier/plugins/postcss";
+import CardPreview from "./preview/CardPreview";
 import { copyIcon, checkIcon, eyeIcon, eyeSlashIcon } from "./icons";
 import CodeMirror from "@uiw/react-codemirror";
 import { EditorView } from "@codemirror/view";
@@ -204,103 +205,15 @@ function App() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); // intentionally omits displayCardData — it depends on cardData, adding it here would re-trigger the fetch
 
-  const applyStyles = useCallback((css) => {
-    performance.mark("applyStyles:start");
-
-    // Remove existing style tag if it exists
-    const existingStyleTag = document.getElementById("dynamic-styles");
-    if (existingStyleTag) {
-      existingStyleTag.remove();
-    }
-
-    // Remove comments
-    css = css.replace(/\/\*[\s\S]*?\*\//g, "");
-
-    // Extract @import statements
-    let importStatements = [];
-    css = css.replace(/@import\s+url\([^)]+\);?/g, (match) => {
-      importStatements.push(match.trim());
-      return "";
-    });
-
-    // Strip @imports that are now bundled — kept in JSON for Anki export compat
-    const BUNDLED_CDN = ["unpkg.com/tachyons"];
-    importStatements = importStatements.filter(
-      (s) => !BUNDLED_CDN.some((b) => s.includes(b))
-    );
-
-    // Accumulate new @imports into a persistent tag that survives theme switches.
-    // Only genuinely new URLs are appended — fonts loaded by a previous theme are
-    // never re-fetched when switching to a theme that shares them.
-    let importTag = document.getElementById("dynamic-imports");
-    if (!importTag) {
-      importTag = document.createElement("style");
-      importTag.id = "dynamic-imports";
-      document.head.appendChild(importTag);
-    }
-    let importAccumulator = importTag.textContent;
-    const newImports = [];
-    importStatements.forEach((importRule) => {
-      const urlMatch = importRule.match(/url\(['"]?([^'")\s]+)['"]?\)/);
-      if (urlMatch && !importAccumulator.includes(urlMatch[1])) {
-        newImports.push(importRule);
-        importAccumulator += importRule + "\n";
-      }
-    });
-    if (newImports.length > 0) {
-      importTag.textContent = importAccumulator;
-    }
-
-    // Extract @keyframes rules
-    let keyframesRules = [];
-    css = css.replace(/@keyframes\s+[\s\S]+?\{([\s\S]+?\}){2,}/g, (match) => {
-      keyframesRules.push(match.trim());
-      return "";
-    });
-
-    // Process other CSS rules
-    const rules = css
-      .split("}")
-      .filter((rule) => rule.trim() !== "")
-      .map((rule) => {
-        if (
-          rule.trim().startsWith(":root") ||
-          rule.trim().startsWith("@font-face")
-        ) {
-          return rule.trim();
-        } else if (!rule.trim().startsWith(".card-container")) {
-          return `.card-container ${rule.trim()}`;
-        }
-        return rule.trim();
-      })
-      .map((rule) => rule + "}")
-      .filter((rule) => rule.length > 2);
-
-    // Create a new style tag for rules only (@imports live in dynamic-imports).
-    // textContent = single write, avoids O(n²) innerHTML re-parse loop.
-    const styleTag = document.createElement("style");
-    styleTag.id = "dynamic-styles";
-    styleTag.textContent = [...keyframesRules, ...rules].join("\n");
-    document.head.appendChild(styleTag);
-
-    performance.mark("applyStyles:end");
-    performance.measure("applyStyles", "applyStyles:start", "applyStyles:end");
-    console.debug(
-      "[perf] applyStyles",
-      performance.getEntriesByName("applyStyles").at(-1).duration.toFixed(1) + "ms"
-    );
-  }, []);
-
   // Shared state-setter for any design load (dropdown or file import).
   // activeTab/viewSide are intentionally NOT reset here — callers set them as needed.
   const applyDesignData = useCallback((data, name) => {
     setFrontHtml(data.frontHtml || "");
     setBackHtml(data.backHtml || "");
     setCardCss(data.cardCss || "");
-    applyStyles(data.cardCss || "");
     setDesignName(name);
     setDesignLoaded(true);
-  }, [applyStyles]);
+  }, []);
 
   const loadDesign = useCallback((filename) => {
     performance.mark("loadDesign:start");
@@ -343,7 +256,6 @@ function App() {
           setFrontHtml(data.frontHtml || "");
           setBackHtml(data.backHtml || "");
           setCardCss(data.cardCss || "");
-          applyStyles(data.cardCss || "");
           setDesignName(savedDesignName);
           setActiveTab(savedActiveTab || "backHtml");
           setViewSide(savedViewSide || "back");
@@ -356,7 +268,6 @@ function App() {
       setFrontHtml(savedFrontHtml);
       setBackHtml(savedBackHtml);
       setCardCss(savedCardCss);
-      applyStyles(savedCardCss);
       setActiveTab(savedActiveTab || "backHtml");
       setViewSide(savedViewSide || "back");
       setCardIndex(savedCardIndex);
@@ -364,7 +275,7 @@ function App() {
     } else {
       loadDesign(availableDesigns[0]);
     }
-  }, [applyStyles, loadDesign]);
+  }, [loadDesign]);
 
   const handleNextCard = () => {
     const newIndex = nextCardIndex(cardIndex, Object.keys(cardData).length);
@@ -439,10 +350,6 @@ function App() {
     return () => document.removeEventListener('keydown', onKey);
   }, [isAboutOpen]);
 
-
-  useEffect(() => {
-    applyStyles(cardCss);
-  }, [cardCss, applyStyles]); // Re-run the effect whenever the CSS changes
 
   const handleTabChange = (newTab) => {
     setActiveTab(newTab);
@@ -795,11 +702,7 @@ function App() {
           <div
             className={`card-container flex-auto flex flex-column ${CARD_STYLE}`}
           >
-            <div
-              className={`card flex-auto overflow-y-auto`}
-              dangerouslySetInnerHTML={{ __html: previewData }}
-            />
-            {/*viewSide === 'front' ? frontHtml : backHtml*/}
+            <CardPreview css={cardCss} html={previewData} />
           </div>
         </div>
       </div>

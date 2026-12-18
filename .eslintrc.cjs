@@ -18,6 +18,8 @@ module.exports = {
     },
   ],
   rules: {
+    // Components document props with JSDoc; prop-types is not a dependency.
+    'react/prop-types': 'off',
     'react-refresh/only-export-components': [
       'warn',
       { allowConstantExport: true },
