@@ -1,0 +1,8 @@
+.card { font-family: system-ui, sans-serif; font-size: 15px; text-align: left; color: #222; background: #fff; }
+.nightMode.card, .night_mode .card { color: #eee; background: #222; }
+#anki-probe h2 { font-size: 1.2em; margin: 0.5em 0; }
+#anki-probe h3 { font-size: 1em; margin: 1em 0 0.3em; }
+#anki-probe ul { margin: 0; padding-left: 1.2em; }
+#anki-probe code { font-size: 0.85em; word-break: break-all; }
+#anki-probe .probe-ua { font-size: 0.8em; opacity: 0.75; word-break: break-all; }
+#anki-probe textarea { width: 100%; font-size: 0.75em; box-sizing: border-box; }

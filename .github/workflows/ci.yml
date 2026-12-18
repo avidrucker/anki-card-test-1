@@ -25,6 +25,8 @@ jobs:
       - run: npm test
       - name: Check theme CSS against Anki's engines
         run: npm run check:anki -- --verbose
+      - name: Probe card is up to date with the themes
+        run: npm run probe:generate && git diff --exit-code compat/probe
       - run: npm run build
 
   e2e:

@@ -32,6 +32,10 @@ To get started working with the Anki Card Designer on your local machine, follow
 - `npx playwright test` — end-to-end tests in Chromium against the dev server
   (run `npx playwright install chromium` once first).
 
+- `npm run check:anki` — checks theme CSS against the engines Anki uses on each
+  platform. See [compat/README.md](compat/README.md), which also explains the
+  probe card for testing inside Anki itself.
+
 CI (`.github/workflows/ci.yml`) runs all of these on every push and pull request.
 Visual snapshot baselines depend on the exact browser build. If they fail in CI
 after a Playwright upgrade, run the CI workflow manually with **update_snapshots**

@@ -13,7 +13,8 @@
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
     "test": "vitest run",
-    "check:anki": "node scripts/check-anki-compat.mjs"
+    "check:anki": "node scripts/check-anki-compat.mjs",
+    "probe:generate": "node scripts/generate-probe-card.mjs"
   },
   "dependencies": {
     "@codemirror/lang-html": "^6.4.9",
