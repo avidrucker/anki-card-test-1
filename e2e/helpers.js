@@ -58,8 +58,10 @@ export const previewFrame = (page) => page.frameLocator('iframe[title="Card prev
 export async function waitForPreview(page) {
   const frame = page.locator('iframe[title="Card preview"]');
   await expect(frame).toHaveAttribute('data-render-id', /\d+/);
-  const expected = await frame.getAttribute('data-render-id');
-  await expect(previewFrame(page).locator('html')).toHaveAttribute('data-render-id', expected);
+  // Compare both ids in one step: the app may send more renders while we wait.
+  await expect.poll(() => frame.evaluate((el) =>
+    el.dataset.renderId === el.contentDocument?.documentElement.dataset.renderId
+  )).toBe(true);
 }
 
 /** Wait until fonts and images in the page (and same-origin frames) have settled. */
@@ -75,4 +77,19 @@ export async function waitForStableRender(page) {
       );
     }).catch(() => {}); // cross-origin frames are blocked anyway
   }
+}
+
+/** The CodeMirror editor's content element. */
+export const editor = (page) => page.locator('.cm-content');
+
+/** Put the cursor at the end of the editor's first line. */
+export async function cursorToEndOfFirstLine(page) {
+  await editor(page).locator('.cm-line').first().click();
+  await page.keyboard.press('End');
+}
+
+/** Put the cursor at the very end of the editor's document. */
+export async function cursorToEnd(page) {
+  await editor(page).locator('.cm-line').first().click();
+  await page.keyboard.press('ControlOrMeta+End');
 }
