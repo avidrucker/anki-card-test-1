@@ -28,3 +28,4 @@ test-results/
 .playwright-mcp/
 /*.png
 playwright-report/
+e2e/.fonts/

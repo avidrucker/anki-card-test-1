@@ -32,16 +32,34 @@ jobs:
   e2e:
     runs-on: ubuntu-latest
     needs: check
+    # Playwright's own image: the environment the screenshot goldens are made
+    # in. Keep the tag equal to the @playwright/test version.
+    container:
+      image: mcr.microsoft.com/playwright:v1.60.0-noble
+      options: --ipc=host
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
+      - name: Container image matches @playwright/test
+        run: |
+          test "$(node -p "require('./package-lock.json').packages['node_modules/@playwright/test'].version")" = "1.60.0" \
+            || { echo "Update the container image tag in ci.yml to match @playwright/test"; exit 1; }
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - name: Run Playwright
-        run: npx playwright test ${{ inputs.update_snapshots && '--update-snapshots' || '' }}
+      - name: Cache test fonts
+        id: fonts
+        uses: actions/cache@v4
+        with:
+          path: e2e/.fonts
+          key: test-fonts-${{ hashFiles('scripts/fetch-test-fonts.mjs', 'public/*.json') }}
+      - if: steps.fonts.outputs.cache-hit != 'true'
+        run: npm run test:fonts
+      - name: Behaviour tests
+        run: npx playwright test --project=chromium
+      - name: Screenshot goldens
+        run: npx playwright test --project=goldens ${{ inputs.update_snapshots && '--update-snapshots' || '' }}
       - name: Upload report
         if: always()
         uses: actions/upload-artifact@v4
@@ -51,9 +69,9 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 14
-      - name: Upload regenerated baselines
+      - name: Upload regenerated goldens
         if: inputs.update_snapshots
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-baselines
-          path: e2e/**/*-snapshots/
+          name: playwright-goldens
+          path: e2e/goldens/__goldens__/

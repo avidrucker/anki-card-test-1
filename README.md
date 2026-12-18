@@ -29,17 +29,42 @@ To get started working with the Anki Card Designer on your local machine, follow
 
 - `npm test` — unit tests (Vitest): template engine, designer state, session storage.
 - `npm run lint` — ESLint.
-- `npx playwright test` — end-to-end tests in Chromium against the dev server
-  (run `npx playwright install chromium` once first).
+- `npm run test:e2e` — end-to-end tests in Chromium against the dev server
+  (run `npx playwright install chromium` and `npm run test:fonts` once first).
 
 - `npm run check:anki` — checks theme CSS against the engines Anki uses on each
   platform. See [compat/README.md](compat/README.md), which also explains the
   probe card for testing inside Anki itself.
 
 CI (`.github/workflows/ci.yml`) runs all of these on every push and pull request.
-Visual snapshot baselines depend on the exact browser build. If they fail in CI
-after a Playwright upgrade, run the CI workflow manually with **update_snapshots**
-checked, download the `playwright-baselines` artifact, and commit the images.
+## Design goldens
+
+Screenshot goldens catch any unintended change to how a design looks.
+
+- `e2e/goldens/designs.goldens.spec.js`: every built-in design, front and back,
+  on a phone (AnkiDroid's page, 412×915) and on desktop (Anki desktop's
+  reviewer page, 1280×800). Cards render in `e2e/harness/`, which reproduces
+  each app's page structure and base CSS (sources in
+  `e2e/harness/environments.js`).
+- `e2e/goldens/preview.goldens.spec.js`: the designer's own preview for a few
+  designs.
+
+Rendering is made repeatable: Google Fonts, this repo's jsDelivr files and
+Tachyons are served from local copies (`e2e/support/offline.js`; fetch the
+fonts once with `npm run test:fonts`), remote images and pages get fixed
+stand-ins, and all motion (CSS, Web Animations, SVG `<animate>`) is frozen
+before the screenshot.
+
+Goldens differ between browser builds and between OS fallback fonts, so they
+are made and compared only in Playwright's Docker image:
+
+- `npm run goldens` compares, `npm run goldens:update` regenerates (needs Docker).
+- In CI they run in the same image. To create or refresh them there, run the
+  CI workflow manually with **update_snapshots** checked, download the
+  `playwright-goldens` artifact, and commit it to `e2e/goldens/__goldens__/`.
+
+Until goldens exist, those tests are skipped with a message; after that, a
+missing golden fails. `npm run test:e2e` runs everything except the goldens.
 
 ## Usage
 

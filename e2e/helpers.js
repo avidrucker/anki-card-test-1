@@ -1,16 +1,5 @@
 import { expect } from '@playwright/test';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-
-const REMOTE_IMAGE = readFileSync(
-  fileURLToPath(new URL('./fixtures/remote-image.png', import.meta.url))
-);
-
-const isLocal = (url) => {
-  const { hostname, protocol } = new URL(url);
-  return protocol === 'data:' || protocol === 'blob:' ||
-    hostname === 'localhost' || hostname === '127.0.0.1';
-};
+import { settleAndFreeze } from './support/stability.js';
 
 /** Open the app with empty localStorage and wait until the first design is loaded. */
 export async function gotoFresh(page) {
@@ -40,18 +29,6 @@ export async function selectedTab(page, tablist) {
     .textContent();
 }
 
-/**
- * Make rendering independent of the network: every non-local request is
- * blocked, and remote images get a fixed local picture so layout is stable.
- */
-export async function isolateFromNetwork(page) {
-  await page.route((url) => !isLocal(url.href), (route) =>
-    route.request().resourceType() === 'image'
-      ? route.fulfill({ contentType: 'image/png', body: REMOTE_IMAGE })
-      : route.abort()
-  );
-}
-
 export const previewFrame = (page) => page.frameLocator('iframe[title="Card preview"]');
 
 /** Wait until the preview frame shows the latest render the app sent it. */
@@ -64,18 +41,11 @@ export async function waitForPreview(page) {
   )).toBe(true);
 }
 
-/** Wait until fonts and images in the page (and same-origin frames) have settled. */
+/** Wait until the preview has rendered, then settle and freeze every frame. */
 export async function waitForStableRender(page) {
   await waitForPreview(page);
   for (const frame of page.frames()) {
-    await frame.evaluate(async () => {
-      await document.fonts.ready;
-      await Promise.all(
-        [...document.images].map((img) =>
-          img.complete ? null : new Promise((r) => { img.onload = img.onerror = r; })
-        )
-      );
-    }).catch(() => {}); // cross-origin frames are blocked anyway
+    await frame.evaluate(settleAndFreeze).catch(() => {}); // placeholder frames may be gone
   }
 }
 
@@ -92,4 +62,31 @@ export async function cursorToEndOfFirstLine(page) {
 export async function cursorToEnd(page) {
   await editor(page).locator('.cm-line').first().click();
   await page.keyboard.press('ControlOrMeta+End');
+}
+
+/** URL of the card harness page. */
+export function harnessUrl({ design, card = 1, side = 'back', env = 'desktop' }) {
+  const q = new URLSearchParams({ design, card: String(card), side, env });
+  return `e2e/harness/card.html?${q}`;
+}
+
+/**
+ * Open a card in the harness and wait until it has fully settled: content
+ * inserted, every request finished (fonts, @imports, images), fonts ready,
+ * all animations frozen, and two frames painted. Returns local requests that failed (404s etc.);
+ * requests blocked on purpose by serveOffline (ERR_FAILED) are not listed.
+ */
+export async function openCard(page, opts) {
+  const failed = [];
+  const onResponse = (res) => { if (res.status() >= 400) failed.push(`${res.status()} ${res.url()}`); };
+  const onFailed = (req) => { if (!req.failure()?.errorText.includes('ERR_FAILED')) failed.push(`${req.failure()?.errorText} ${req.url()}`); };
+  page.on('response', onResponse);
+  page.on('requestfailed', onFailed);
+  await page.goto(harnessUrl(opts));
+  await expect(page.locator('html')).toHaveAttribute('data-rendered', 'true');
+  await page.waitForLoadState('networkidle');
+  await page.evaluate(settleAndFreeze);
+  page.off('response', onResponse);
+  page.off('requestfailed', onFailed);
+  return { failedRequests: failed };
 }
