@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { gotoFresh, designName, previewFrame, waitForPreview } from './helpers.js';
 
-const HTML = '<div class="wrap"><p class="probe">probe</p></div>';
+// References a field: like Anki, a front that uses no non-empty field is "blank".
+const HTML = '<div class="wrap"><p class="probe">{{term}}</p></div>';
 
 /**
  * Import a one-off design through the app's own Import button. Each test gets

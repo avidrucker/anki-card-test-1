@@ -1,18 +1,14 @@
 import { useState, useEffect, useRef, useCallback, useMemo, useReducer } from "react";
 import "./App.css";
-import {
-  replacePlaceholders,
-  processConditionalContent,
-  formatDesignName,
-  nextCardIndex,
-  prevCardIndex,
-} from "./cardUtils";
+import { formatDesignName, nextCardIndex, prevCardIndex } from "./cardUtils";
+import { renderCard } from "./domain/template";
+import { noteToFields, typeAnswerInput } from "./domain/sampleNote";
 import prettier from "prettier/standalone";
 import htmlParser from "prettier/plugins/html";
 import cssParser from "prettier/plugins/postcss";
 import CardPreview from "./preview/CardPreview";
 import {
-  designerReducer, initialState, actions, editorText, toDesign, TAB, SIDE,
+  designerReducer, initialState, actions, editorText, toDesign, TAB,
 } from "./designer/designerState";
 import { loadSession, saveSession, chooseStartingDesign } from "./designer/session";
 import { copyIcon, checkIcon, eyeIcon, eyeSlashIcon } from "./icons";
@@ -139,13 +135,15 @@ function App() {
 
   const cardKeys = useMemo(() => Object.keys(cardData).filter((key) => key !== "default"), [cardData]);
 
-  const previewHtml = useMemo(() => {
-    const card = cardData[cardKeys[cardIndex]];
-    if (!design || !card) return "";
-    const isFront = viewSide === SIDE.FRONT;
-    const withValues = replacePlaceholders(isFront ? design.frontHtml : design.backHtml, card);
-    return processConditionalContent(withValues, card, isFront);
-  }, [design, cardData, cardKeys, cardIndex, viewSide]);
+  const renderedCard = useMemo(() => {
+    const note = cardData[cardKeys[cardIndex]];
+    if (!design || !note) return null;
+    return renderCard(
+      { front: design.frontHtml, back: design.backHtml, fields: noteToFields(note) },
+      { typeAnswer: typeAnswerInput }
+    );
+  }, [design, cardData, cardKeys, cardIndex]);
+  const previewHtml = renderedCard ? renderedCard[viewSide] : "";
 
   const showCard = (index) => {
     if (cardKeys.length > 0) dispatch(actions.cardSelected(index));
