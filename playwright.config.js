@@ -4,7 +4,6 @@ export default defineConfig({
   testDir: './e2e',
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 1 : 0,
   use: {
     baseURL: 'http://localhost:15173/anki-card-test-1/',
   },
