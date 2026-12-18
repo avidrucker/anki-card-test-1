@@ -20,6 +20,17 @@ test.describe('Editor and design state', () => {
     await expect(editor(page).locator('.cm-line').first()).not.toContainText('/*abc*/');
   });
 
+  test('fast typing lands in order (no stale text pushed back into the editor)', async ({ page }) => {
+    // Before the editor/state fix this failed about 1 run in 20.
+    await switchDesign(page, 'Index Card');
+    await page.getByRole('tab', { name: 'CSS' }).click();
+    const line = editor(page).locator('.cm-line').first();
+    await line.click();
+    await page.keyboard.press('End');
+    await page.keyboard.type('abcdefghijklmnopqrstuvwxyz0123456789ABCD');
+    await expect(line).toHaveText('/*abcdefghijklmnopqrstuvwxyz0123456789ABCD');
+  });
+
   test('switching design shows the new design in the editor', async ({ page }) => {
     await page.getByRole('tab', { name: 'CSS' }).click();
     await switchDesign(page, 'You Died');
@@ -42,7 +53,10 @@ test.describe('Editor and design state', () => {
     await page.getByRole('tab', { name: 'CSS' }).click();
     await cursorToEndOfFirstLine(page);
     await page.keyboard.type('/*kept-after-reload*/');
-    await expect(editor(page)).toContainText('/*kept-after-reload*/'); // control: the edit happened
+    await expect(editor(page)).toContainText('/*kept-after-reload*/'); // control: the edit happened...
+    // ...and was saved. (Leaving within milliseconds of the last keystroke can
+    // beat the save; that is a different question from restoring a save.)
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('cardCss'))).toContain('/*kept-after-reload*/');
 
     // Reload without the init script that clears localStorage.
     await page.goto('about:blank');

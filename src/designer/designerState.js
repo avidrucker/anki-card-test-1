@@ -16,6 +16,13 @@ export const initialState = {
   activeTab: TAB.BACK,
   viewSide: SIDE.BACK,
   cardIndex: DEFAULT_CARD_INDEX,
+  /**
+   * What the editor should display, changed only when the app (not the user)
+   * changes the text: loading a design, switching tabs, formatting. While the
+   * user types, the editor owns its document and this stays put, so a
+   * re-render can never push an older text back into it.
+   */
+  editor: { version: 0, text: "" },
 };
 
 export const actions = {
@@ -47,6 +54,9 @@ export function toDesign(data, name) {
   };
 }
 
+/** Point the editor at the current text (an app-driven change). */
+const reseed = (state) => ({ ...state, editor: { version: state.editor.version + 1, text: editorText(state) } });
+
 function editText(state, tab, text) {
   if (!state.design || state.design[tab] === text) return state;
   return { ...state, design: { ...state.design, [tab]: text }, modified: true };
@@ -55,16 +65,16 @@ function editText(state, tab, text) {
 export function designerReducer(state, action) {
   switch (action.type) {
     case "designLoaded":
-      return { ...state, design: action.design, modified: action.modified };
+      return reseed({ ...state, design: action.design, modified: action.modified });
 
     case "uiRestored":
-      return {
+      return reseed({
         ...state,
         activeTab: isTab(action.activeTab) ? action.activeTab : state.activeTab,
         viewSide: isSide(action.viewSide) ? action.viewSide : state.viewSide,
         cardIndex: Number.isInteger(action.cardIndex) && action.cardIndex >= 0
           ? action.cardIndex : state.cardIndex,
-      };
+      });
 
     case "editorChanged":
       return editText(state, state.activeTab, action.text);
@@ -74,7 +84,10 @@ export function designerReducer(state, action) {
       // built-in design from being refreshed from its file on the next visit.
       if (!state.design || state.design[action.tab] !== action.from) return state;
       if (action.from === action.to) return state;
-      return { ...state, design: { ...state.design, [action.tab]: action.to } };
+      {
+        const next = { ...state, design: { ...state.design, [action.tab]: action.to } };
+        return action.tab === state.activeTab ? reseed(next) : next;
+      }
 
     case "renamed": {
       if (!state.design) return state;
@@ -87,16 +100,17 @@ export function designerReducer(state, action) {
       if (!isTab(action.tab)) return state;
       const viewSide = action.tab === TAB.FRONT ? SIDE.FRONT
         : action.tab === TAB.BACK ? SIDE.BACK : state.viewSide;
-      return { ...state, activeTab: action.tab, viewSide };
+      if (action.tab === state.activeTab && viewSide === state.viewSide) return state;
+      return reseed({ ...state, activeTab: action.tab, viewSide });
     }
 
     case "sideSelected":
       if (!isSide(action.side)) return state;
-      return {
-        ...state,
-        viewSide: action.side,
-        activeTab: action.side === SIDE.FRONT ? TAB.FRONT : TAB.BACK,
-      };
+      {
+        const activeTab = action.side === SIDE.FRONT ? TAB.FRONT : TAB.BACK;
+        if (activeTab === state.activeTab && action.side === state.viewSide) return state;
+        return reseed({ ...state, viewSide: action.side, activeTab });
+      }
 
     case "cardSelected":
       return { ...state, cardIndex: action.cardIndex };
@@ -106,5 +120,5 @@ export function designerReducer(state, action) {
   }
 }
 
-/** Text shown in the editor for the current state. */
+/** The current text of the active tab. */
 export const editorText = (state) => state.design?.[state.activeTab] ?? "";

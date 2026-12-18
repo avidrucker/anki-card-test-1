@@ -104,6 +104,36 @@ describe("designerReducer — renaming and restoring", () => {
   });
 });
 
+describe("designerReducer — editor document (no stale text pushed while typing)", () => {
+  it("typing does not change what the editor is told to show", () => {
+    const next = reduce(reduce(loaded, actions.editorChanged("<p>1</p>")), actions.editorChanged("<p>12</p>"));
+    expect(next.editor).toBe(loaded.editor);
+    expect(editorText(next)).toBe("<p>12</p>"); // ...while the design itself is up to date
+  });
+
+  it("loading a design, switching tab or side, and formatting the active tab update it", () => {
+    expect(loaded.editor).toEqual({ version: 1, text: "<p>b</p>" });
+    const css = reduce(loaded, actions.tabSelected(TAB.CSS));
+    expect(css.editor).toEqual({ version: 2, text: ".a{}" });
+    const front = reduce(css, actions.sideSelected(SIDE.FRONT));
+    expect(front.editor).toEqual({ version: 3, text: "<p>f</p>" });
+    const formatted = reduce(front, actions.formatted(TAB.FRONT, "<p>f</p>", "<p>f</p>\n"));
+    expect(formatted.editor).toEqual({ version: 4, text: "<p>f</p>\n" });
+  });
+
+  it("reloading the same design after edits still resets the editor", () => {
+    const edited = reduce(loaded, actions.editorChanged("<p>x</p>"));
+    const reloaded = reduce(edited, actions.designLoaded(design));
+    expect(reloaded.editor.version).toBeGreaterThan(edited.editor.version);
+    expect(reloaded.editor.text).toBe("<p>b</p>");
+  });
+
+  it("formatting another tab, or re-selecting the current tab, leaves the editor alone", () => {
+    expect(reduce(loaded, actions.formatted(TAB.CSS, ".a{}", ".a {\n}\n")).editor).toBe(loaded.editor);
+    expect(reduce(loaded, actions.tabSelected(TAB.BACK))).toBe(loaded);
+  });
+});
+
 describe("toDesign", () => {
   it("fills missing fields and names", () => {
     expect(toDesign({}, undefined)).toEqual({ name: "Untitled", frontHtml: "", backHtml: "", cardCss: "" });

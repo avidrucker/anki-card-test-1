@@ -435,8 +435,10 @@ function App() {
 
             <section className="w-100 ma0 relative bg-monokai h-100 overflow-y-scroll">
               <CodeMirror
+                // Remounted only for app-driven text changes; see state.editor.
+                key={state.editor.version}
                 onBlur={formatCode}
-                value={editorText(state)}
+                value={state.editor.text}
                 height="100%"
                 extensions={[
                   activeTab === "cardCss" ? less() : html(),
