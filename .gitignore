@@ -27,3 +27,4 @@ build/
 test-results/
 .playwright-mcp/
 /*.png
+playwright-report/
