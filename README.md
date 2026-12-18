@@ -25,6 +25,18 @@ To get started working with the Anki Card Designer on your local machine, follow
 3. Start the development server: `npm run dev`
 4. Open your browser and navigate to `http://localhost:5173/`
 
+## Tests
+
+- `npm test` — unit tests (Vitest): template engine, designer state, session storage.
+- `npm run lint` — ESLint.
+- `npx playwright test` — end-to-end tests in Chromium against the dev server
+  (run `npx playwright install chromium` once first).
+
+CI (`.github/workflows/ci.yml`) runs all of these on every push and pull request.
+Visual snapshot baselines depend on the exact browser build. If they fail in CI
+after a Playwright upgrade, run the CI workflow manually with **update_snapshots**
+checked, download the `playwright-baselines` artifact, and commit the images.
+
 ## Usage
 
 1. Open the Anki Card Designer in your browser.
