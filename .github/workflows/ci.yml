@@ -23,6 +23,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
+      - name: Check theme CSS against Anki's engines
+        run: npm run check:anki -- --verbose
       - run: npm run build
 
   e2e:

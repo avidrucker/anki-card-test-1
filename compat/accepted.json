@@ -1,0 +1,29 @@
+{
+  "_comment": "Known gaps the check reports but does not fail on. Each entry: theme, feature, target, reason. Entries marked REVIEW were recorded when the check was added (2026-12-17) and still need a decision: fix the theme, or replace the reason with why the gap is acceptable.",
+  "accepted": [
+    {
+      "theme": "*",
+      "feature": "css-scrollbar",
+      "target": "ankimobile",
+      "reason": "REVIEW: scrollbar-width needs iOS 26.2+. iOS shows thin overlay scrollbars anyway, so hiding them is likely cosmetic only."
+    },
+    {
+      "theme": "Beach Night Poster",
+      "feature": "background-attachment",
+      "target": "ankimobile",
+      "reason": "REVIEW: background-attachment: fixed has no effect on iOS; the background scrolls with the card there."
+    },
+    {
+      "theme": "Starry Night Poster",
+      "feature": "background-attachment",
+      "target": "ankimobile",
+      "reason": "REVIEW: background-attachment: fixed has no effect on iOS; the background scrolls with the card there."
+    },
+    {
+      "theme": "Code Rain",
+      "feature": "css-mixblendmode",
+      "target": "ankimobile",
+      "reason": "REVIEW: .matrix::after uses mix-blend-mode: color, which Safari/iOS does not support; the overlay is not blended on AnkiMobile."
+    }
+  ]
+}
