@@ -697,8 +697,10 @@ function App() {
         <div
           className={`editor w-100 w-50-ns flex flex-column w-animate pr1 overflow-x-hidden ${editorViewCollapsed && " w0-ns-strong "}`}
         >
-          <div className="tabs">
+          <div className="tabs" role="tablist" aria-label="Editor">
             <button
+              role="tab"
+              aria-selected={activeTab === "frontHtml"}
               onClick={() => handleTabChange("frontHtml")}
               className={
                 activeTab === "frontHtml"
@@ -709,6 +711,8 @@ function App() {
               Front HTML
             </button>
             <button
+              role="tab"
+              aria-selected={activeTab === "backHtml"}
               onClick={() => handleTabChange("backHtml")}
               className={
                 activeTab === "backHtml"
@@ -719,6 +723,8 @@ function App() {
               Back HTML
             </button>
             <button
+              role="tab"
+              aria-selected={activeTab === "cardCss"}
               onClick={() => handleTabChange("cardCss")}
               className={
                 activeTab === "cardCss"
@@ -760,8 +766,10 @@ function App() {
         <div
           className={`card-display pb2 pb0-ns w-100 w-50-ns flex w-animate flex-column pl1 ${editorViewCollapsed && " w-100-ns-strong "}`}
         >
-          <div className="view-tabs">
+          <div className="view-tabs" role="tablist" aria-label="Preview side">
             <button
+              role="tab"
+              aria-selected={viewSide === "front"}
               onClick={() => handleViewChange("front")}
               className={
                 viewSide === "front"
@@ -772,6 +780,8 @@ function App() {
               Front View
             </button>
             <button
+              role="tab"
+              aria-selected={viewSide === "back"}
               onClick={() => handleViewChange("back")}
               className={
                 viewSide === "back"

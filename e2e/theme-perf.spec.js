@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { gotoFresh, switchDesign, isolateFromNetwork, waitForStableRender } from './helpers.js';
 
 // Themes that include a tachyons CDN @import in their CSS
 const TACHYONS_THEMES = ['8 Bit Console', 'Beach Night Poster', 'Blackboard and Chalk'];
@@ -18,14 +19,6 @@ async function getInjectedImportUrls(page) {
   });
 }
 
-/** Select a theme by its display name and wait for styles to apply */
-async function selectTheme(page, displayName) {
-  await page.selectOption('select', { label: displayName });
-  // Wait for dynamic-styles to be rebuilt, confirming applyStyles ran
-  await page.waitForFunction(() => document.getElementById('dynamic-styles') !== null);
-  await page.waitForTimeout(200);
-}
-
 test.describe('Tachyons — no CDN requests', () => {
   test('loading tachyons-themed cards fires zero requests to unpkg.com', async ({ page }) => {
     const unpkgRequests = [];
@@ -33,12 +26,10 @@ test.describe('Tachyons — no CDN requests', () => {
       if (req.url().includes('unpkg.com')) unpkgRequests.push(req.url());
     });
 
-    await page.addInitScript(() => localStorage.clear());
-    await page.goto('/');
-    await page.waitForSelector('.card-container');
+    await gotoFresh(page);
 
     for (const theme of TACHYONS_THEMES) {
-      await selectTheme(page, theme);
+      await switchDesign(page, theme);
     }
 
     expect(unpkgRequests).toHaveLength(0);
@@ -47,13 +38,11 @@ test.describe('Tachyons — no CDN requests', () => {
 
 test.describe('Import deduplication', () => {
   test('dynamic-imports accumulator has no duplicate URLs after repeated theme switches', async ({ page }) => {
-    await page.addInitScript(() => localStorage.clear());
-    await page.goto('/');
-    await page.waitForSelector('.card-container');
+    await gotoFresh(page);
 
     // Switch through font themes twice to exercise dedup
     for (const theme of [...FONT_THEMES, ...FONT_THEMES]) {
-      await selectTheme(page, theme);
+      await switchDesign(page, theme);
     }
 
     const urls = await getInjectedImportUrls(page);
@@ -64,19 +53,17 @@ test.describe('Import deduplication', () => {
   });
 
   test('switching back to the same theme adds no new imports', async ({ page }) => {
-    await page.addInitScript(() => localStorage.clear());
-    await page.goto('/');
-    await page.waitForSelector('.card-container');
+    await gotoFresh(page);
 
     // Load two distinct themes to populate the accumulator
-    await selectTheme(page, 'Blackboard and Chalk');
-    await selectTheme(page, 'Index Card');
+    await switchDesign(page, 'Blackboard and Chalk');
+    await switchDesign(page, 'Index Card');
 
     // Snapshot the accumulator after both themes are loaded
     const urlsMid = await getInjectedImportUrls(page);
 
     // Switch back to the already-seen theme — no new URLs should be added
-    await selectTheme(page, 'Blackboard and Chalk');
+    await switchDesign(page, 'Blackboard and Chalk');
     const urlsAfter = await getInjectedImportUrls(page);
 
     expect(urlsAfter.length).toBe(urlsMid.length);
@@ -85,13 +72,11 @@ test.describe('Import deduplication', () => {
 
 test.describe('Performance budget', () => {
   test('applyStyles runs under 100ms per call after 5 theme switches', async ({ page }) => {
-    await page.addInitScript(() => localStorage.clear());
-    await page.goto('/');
-    await page.waitForSelector('.card-container');
+    await gotoFresh(page);
 
     const themes = ['Blackboard and Chalk', 'Beach Night Poster', 'Index Card', '8 Bit Console', 'Code Rain'];
     for (const theme of themes) {
-      await selectTheme(page, theme);
+      await switchDesign(page, theme);
     }
 
     const durations = await page.evaluate(() =>
@@ -107,20 +92,20 @@ test.describe('Performance budget', () => {
 
 test.describe('Visual snapshots', () => {
   test.beforeEach(async ({ page }) => {
-    // Abort external font requests for deterministic rendering across machines
-    await page.route('**fonts.googleapis.com**', route => route.abort());
-    await page.route('**fonts.gstatic.com**', route => route.abort());
-    await page.addInitScript(() => localStorage.clear());
+    // Rendering must not depend on the network or on live embeds (Code Rain
+    // embeds an animated page from rezmason.github.io): block everything
+    // non-local and give remote images a fixed local picture.
+    await isolateFromNetwork(page);
   });
 
   for (const theme of SNAPSHOT_THEMES) {
     test(`card preview renders for theme: ${theme}`, async ({ page }) => {
-      await page.goto('/');
-      await page.waitForSelector('.card-container');
-      await selectTheme(page, theme);
+      await gotoFresh(page);
+      await switchDesign(page, theme);
+      await waitForStableRender(page);
 
       const card = page.locator('.card-container');
-      await expect(card).toHaveScreenshot(`${theme}.png`);
+      await expect(card).toHaveScreenshot(`${theme}.png`, { animations: 'disabled' });
     });
   }
 });
