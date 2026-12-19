@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import tachyonsHref from "tachyons/css/tachyons.min.css?url";
 import { buildFrameDocument, MESSAGE } from "./frameDocument";
-import { splitLeadingImports, stripBundledImports } from "./cardCss";
+import { splitLeadingImports, localizeBundledImports } from "./cardCss";
 
 /**
  * Renders card HTML + CSS in a sandboxed iframe, isolated from the designer.
@@ -12,12 +12,14 @@ export default function CardPreview({ css, html }) {
   const [ready, setReady] = useState(false);
   const renderId = useRef(0);
 
+  const localCopies = useMemo(
+    () => ({ "unpkg.com/tachyons": new URL(tachyonsHref, document.baseURI).href }),
+    []
+  );
+
   const srcDoc = useMemo(
     () =>
-      buildFrameDocument({
-        baseHref: document.baseURI,
-        tachyonsHref: new URL(tachyonsHref, document.baseURI).href,
-      }),
+      buildFrameDocument({ baseHref: document.baseURI }),
     []
   );
 
@@ -35,12 +37,12 @@ export default function CardPreview({ css, html }) {
     renderId.current += 1;
     // Lets tests wait for the frame to show exactly this render.
     if (frameRef.current) frameRef.current.dataset.renderId = String(renderId.current);
-    const { imports, rest } = splitLeadingImports(stripBundledImports(css));
+    const { imports, rest } = splitLeadingImports(localizeBundledImports(css, localCopies));
     frameRef.current?.contentWindow?.postMessage(
       { type: MESSAGE.RENDER, imports, css: rest, html, renderId: renderId.current },
       window.location.origin
     );
-  }, [ready, css, html]);
+  }, [ready, css, html, localCopies]);
 
   return (
     <iframe

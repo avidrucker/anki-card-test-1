@@ -1,25 +1,28 @@
 import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
-import { splitLeadingImports, stripBundledImports } from "../preview/cardCss";
+import { splitLeadingImports, localizeBundledImports } from "../preview/cardCss";
 
-describe("stripBundledImports", () => {
-  it("removes the Tachyons CDN @import (url() form)", () => {
+const LOCAL = { "unpkg.com/tachyons": "http://localhost/app/assets/tachyons.min-1a2b.css" };
+
+describe("localizeBundledImports", () => {
+  it("points the Tachyons CDN @import (url() form) at the local copy", () => {
     const css = '@import url("https://unpkg.com/tachyons@4.12.0/css/tachyons.min.css");\n.a{}';
-    expect(stripBundledImports(css)).toBe("\n.a{}");
+    expect(localizeBundledImports(css, LOCAL)).toBe('@import url("http://localhost/app/assets/tachyons.min-1a2b.css");\n.a{}');
   });
 
-  it("removes the Tachyons CDN @import (bare string form)", () => {
-    expect(stripBundledImports('@import "https://unpkg.com/tachyons/css/tachyons.min.css";.a{}')).toBe(".a{}");
+  it("handles the bare string form and keeps media queries", () => {
+    expect(localizeBundledImports('@import "https://unpkg.com/tachyons/css/tachyons.min.css" screen;.a{}', LOCAL))
+      .toBe('@import url("http://localhost/app/assets/tachyons.min-1a2b.css") screen;.a{}');
   });
 
   it("keeps other @imports, e.g. Google Fonts", () => {
     const css = '@import url("https://fonts.googleapis.com/css2?family=Cinzel&display=swap");';
-    expect(stripBundledImports(css)).toBe(css);
+    expect(localizeBundledImports(css, LOCAL)).toBe(css);
   });
 
-  it("leaves CSS without @imports unchanged", () => {
+  it("control: CSS that does not import Tachyons gets no Tachyons", () => {
     const css = "@media (min-width: 1px) { .a { content: \"}\"; } }";
-    expect(stripBundledImports(css)).toBe(css);
+    expect(localizeBundledImports(css, LOCAL)).toBe(css);
   });
 });
 
