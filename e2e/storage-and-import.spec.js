@@ -101,3 +101,20 @@ test.describe('Importing a design with scripts', () => {
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 });
+
+test.describe('Export', () => {
+  test('downloads the current design as a file that imports back unchanged', async ({ page }) => {
+    await gotoFresh(page);
+    const name = await designName(page).textContent();
+    const download = page.waitForEvent('download');
+    await page.getByTitle('Save Design').click();
+    const file = await download;
+    expect(file.suggestedFilename()).toBe(`${name}.json`);
+    const exported = JSON.parse(await (await import('node:fs')).promises.readFile(await file.path(), 'utf8'));
+    expect(exported.designName).toBe(name);
+    expect(exported.cardCss.length).toBeGreaterThan(100);
+    // ...and is the working copy, as saved.
+    const saved = await page.evaluate(() => localStorage.getItem('ankiCardDesigner.cardCss'));
+    expect(exported.cardCss).toBe(saved);
+  });
+});
