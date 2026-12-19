@@ -1,0 +1,171 @@
+/* UnifontMedium, split by Unicode range by scripts/split-font.py from UnifontMedium.woff. */
+@font-face {
+  font-family: UnifontMedium;
+  src: url("unifont-00.woff2") format("woff2");
+  unicode-range: U+0000-036F, U+2000-2BFF;
+}
+@font-face {
+  font-family: UnifontMedium;
+  src: url("unifont-01.woff2") format("woff2");
+  unicode-range: U+0370-052F;
+}
+@font-face {
+  font-family: UnifontMedium;
+  src: url("unifont-02.woff2") format("woff2");
+  unicode-range: U+3000-30FF, U+31F0-31FF, U+FF00-FFEF;
+}
+@font-face {
+  font-family: UnifontMedium;
+  src: url("unifont-03.woff2") format("woff2");
+  unicode-range: U+4E00-51FF;
+}
+@font-face {
+  font-family: UnifontMedium;
+  src: url("unifont-04.woff2") format("woff2");
+  unicode-range: U+5200-55FF;
+}
+@font-face {
+  font-family: UnifontMedium;
+  src: url("unifont-05.woff2") format("woff2");
+  unicode-range: U+5600-59FF;
+}
+@font-face {
+  font-family: UnifontMedium;
+  src: url("unifont-06.woff2") format("woff2");
+  unicode-range: U+5A00-5DFF;
+}
+@font-face {
+  font-family: UnifontMedium;
+  src: url("unifont-07.woff2") format("woff2");
+  unicode-range: U+5E00-61FF;
+}
+@font-face {
+  font-family: UnifontMedium;
+  src: url("unifont-08.woff2") format("woff2");
+  unicode-range: U+6200-65FF;
+}
+@font-face {
+  font-family: UnifontMedium;
+  src: url("unifont-09.woff2") format("woff2");
+  unicode-range: U+6600-69FF;
+}
+@font-face {
+  font-family: UnifontMedium;
+  src: url("unifont-10.woff2") format("woff2");
+  unicode-range: U+6A00-6DFF;
+}
+@font-face {
+  font-family: UnifontMedium;
+  src: url("unifont-11.woff2") format("woff2");
+  unicode-range: U+6E00-71FF;
+}
+@font-face {
+  font-family: UnifontMedium;
+  src: url("unifont-12.woff2") format("woff2");
+  unicode-range: U+7200-75FF;
+}
+@font-face {
+  font-family: UnifontMedium;
+  src: url("unifont-13.woff2") format("woff2");
+  unicode-range: U+7600-79FF;
+}
+@font-face {
+  font-family: UnifontMedium;
+  src: url("unifont-14.woff2") format("woff2");
+  unicode-range: U+7A00-7DFF;
+}
+@font-face {
+  font-family: UnifontMedium;
+  src: url("unifont-15.woff2") format("woff2");
+  unicode-range: U+7E00-81FF;
+}
+@font-face {
+  font-family: UnifontMedium;
+  src: url("unifont-16.woff2") format("woff2");
+  unicode-range: U+8200-85FF;
+}
+@font-face {
+  font-family: UnifontMedium;
+  src: url("unifont-17.woff2") format("woff2");
+  unicode-range: U+8600-89FF;
+}
+@font-face {
+  font-family: UnifontMedium;
+  src: url("unifont-18.woff2") format("woff2");
+  unicode-range: U+8A00-8DFF;
+}
+@font-face {
+  font-family: UnifontMedium;
+  src: url("unifont-19.woff2") format("woff2");
+  unicode-range: U+8E00-91FF;
+}
+@font-face {
+  font-family: UnifontMedium;
+  src: url("unifont-20.woff2") format("woff2");
+  unicode-range: U+9200-95FF;
+}
+@font-face {
+  font-family: UnifontMedium;
+  src: url("unifont-21.woff2") format("woff2");
+  unicode-range: U+9600-99FF;
+}
+@font-face {
+  font-family: UnifontMedium;
+  src: url("unifont-22.woff2") format("woff2");
+  unicode-range: U+9A00-9DFF;
+}
+@font-face {
+  font-family: UnifontMedium;
+  src: url("unifont-23.woff2") format("woff2");
+  unicode-range: U+9E00-9FFF;
+}
+@font-face {
+  font-family: UnifontMedium;
+  src: url("unifont-24.woff2") format("woff2");
+  unicode-range: U+0530-0FFF;
+}
+@font-face {
+  font-family: UnifontMedium;
+  src: url("unifont-25.woff2") format("woff2");
+  unicode-range: U+1000-1FFF;
+}
+@font-face {
+  font-family: UnifontMedium;
+  src: url("unifont-26.woff2") format("woff2");
+  unicode-range: U+2C00-2FFF;
+}
+@font-face {
+  font-family: UnifontMedium;
+  src: url("unifont-27.woff2") format("woff2");
+  unicode-range: U+3100-31EF, U+3200-3FFF;
+}
+@font-face {
+  font-family: UnifontMedium;
+  src: url("unifont-28.woff2") format("woff2");
+  unicode-range: U+4000-4DFF;
+}
+@font-face {
+  font-family: UnifontMedium;
+  src: url("unifont-29.woff2") format("woff2");
+  unicode-range: U+A000-AFFF;
+}
+@font-face {
+  font-family: UnifontMedium;
+  src: url("unifont-30.woff2") format("woff2");
+  unicode-range: U+B000-BFFF;
+}
+@font-face {
+  font-family: UnifontMedium;
+  src: url("unifont-31.woff2") format("woff2");
+  unicode-range: U+C000-CFFF;
+}
+@font-face {
+  font-family: UnifontMedium;
+  src: url("unifont-32.woff2") format("woff2");
+  unicode-range: U+D000-D7FF;
+}
+@font-face {
+  font-family: UnifontMedium;
+  src: url("unifont-33.woff2") format("woff2");
+  unicode-range: U+F900-FEFF, U+FFF0-FFFD;
+}
