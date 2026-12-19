@@ -90,12 +90,48 @@ checking, sample data. Gaps:
 
 | # | Step | Status |
 |---|---|---|
-| 1 | Merge PR #3; run CI with `update_snapshots`; review and merge the goldens branch it pushes | |
-| 2 | Memoize the CodeMirror extensions; keep `@import` rules in their own `<style>` that changes only when the imports change. Each with a red/green test | |
-| 3 | Load Prettier on first use; remove the duplicate Tachyons, the unused highlight.js CSS and dependencies (and `test.cjs`/`express`, if you no longer use it) | |
+| 1 | Merge PR #3; run CI with `update_snapshots`; review and merge the goldens branch it pushes | Done: #3 merged; goldens from CI run 50453017600 matched all 116 images in a fresh CI run and were merged (#4) |
+| 2 | Memoize the CodeMirror extensions; keep `@import` rules in their own `<style>` that changes only when the imports change. Each with a red/green test | Done (`perf-editor-preview` branch): 10 → 0 reconfigurations per 10 keystrokes; fonts stay loaded through CSS edits |
+| 3 | Load Prettier on first use; remove the duplicate Tachyons, the unused highlight.js CSS and dependencies (and `test.cjs`/`express`, if you no longer use it) | Done except Tachyons and `express`: Prettier now loads on first format (main JS 361 → 249 KB gzip); highlight.js removed. Tachyons de-duplication deferred — see note below |
 | 4 | Prefix localStorage keys with the app name (migrating existing saved work); decide how far to restrict scripts in imported designs | |
 | 5 | Split `App.jsx` into components with a shared tab list; generate the design catalog from `public/`; add small ports (catalog, formatter, file import/export, clipboard) so those flows can be unit-tested | |
 | 6 | One module for the design file format, with a version number | |
 | 7 | Later: model note types the way Anki does, and add export to Anki | |
 | 8 | Convert theme fonts to WOFF2 split by unicode range; check the Chalkduster licence | |
 | 9 | Deploy to GitHub Pages from CI when `main` passes (today `npm run deploy` is run by hand) | |
+
+### Note on step 3: Tachyons is loaded twice, and that stays for now
+
+The app bundles Tachyons into its own stylesheet *after* its other CSS (`main.jsx`
+imports it last), so where Tachyons and the app's CSS conflict, Tachyons
+currently wins. Sharing one file with the preview frame means loading it as a
+separate stylesheet, which changes its position in the cascade and could
+change the designer's look. Worth doing once the designer-preview goldens
+(merged in #4) are in place to catch any change; the saving is ~14 KB gzip, cached
+after the first visit.
+
+## CSS `@layer` (cascade layers): evaluated, not recommended for card CSS yet
+
+Checked 2026-12-19:
+
+1. **Layered rules lose to every unlayered rule, whatever their specificity.**
+   Anki's and AnkiDroid's built-in card CSS is unlayered. In Chrome: with
+   AnkiDroid's `body.chrome img { max-height: 90% }` on the page, a theme's
+   `.wrap .pic img { max-height: none }` gives `max-height: none` unlayered
+   (control) and `90%` inside `@layer theme { … }` (prove). Putting a theme's
+   rules in a layer makes the fights with Anki's defaults worse, not better.
+2. **Not supported by AnkiMobile's oldest iOS.** `npm run check:anki`'s checker
+   reports `css-cascade-layers` missing on `ios_saf 15.2-15.3` (AnkiMobile
+   supports iOS 15.2+; Safari added layers in 15.4) for any `@layer` block or
+   `@import … layer(…)`, and nothing for the same CSS without layers. Those
+   engines drop the whole layer block, and an `@import … layer()` is dropped
+   entirely, so a layered Tachyons import would vanish there.
+3. **Where layers could help:** demoting a third-party import below the
+   theme (`@import url(tachyons) layer(vendor)`) so theme rules beat it without
+   specificity tricks; and organising the designer app's own CSS (reset,
+   Tachyons, app). Neither is needed today.
+
+Rule to follow for card CSS: don't use `@layer` while AnkiMobile supports
+iOS 15.2–15.3, and even then keep the theme's own rules unlayered so they can
+still beat Anki's defaults. For low-specificity defaults inside a theme,
+`:where(…)` (Safari 14+) does the job without layers.
