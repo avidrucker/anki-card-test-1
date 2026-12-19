@@ -60,8 +60,11 @@ are made and compared only in Playwright's Docker image:
 
 - `npm run goldens` compares, `npm run goldens:update` regenerates (needs Docker).
 - In CI they run in the same image. To create or refresh them there, run the
-  CI workflow manually with **update_snapshots** checked, download the
-  `playwright-goldens` artifact, and commit it to `e2e/goldens/__goldens__/`.
+  CI workflow manually (Actions → CI → Run workflow) with **update_snapshots**
+  checked. The run pushes the new images to a branch named
+  `goldens/run-<run id>`; open a pull request from it, look at the images in
+  GitHub's diff view, and merge. (They are also uploaded as the
+  `playwright-goldens` artifact.)
 
 Until goldens exist, those tests are skipped with a message; after that, a
 missing golden fails. `npm run test:e2e` runs everything except the goldens.
