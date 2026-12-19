@@ -98,7 +98,7 @@ checking, sample data. Gaps:
 | 6 | One module for the design file format, with a version number | Done (#9): `src/domain/designFormat.js`, formatVersion 1 |
 | 7 | Later: model note types the way Anki does, and add export to Anki | |
 | 8 | Convert theme fonts to WOFF2 split by unicode range; check the Chalkduster licence | Unifont done (#7: 3.2 MB → 134 KB for the sample card). Chalkduster licence still to check |
-| 9 | Deploy to GitHub Pages from CI when `main` passes (today `npm run deploy` is run by hand) | Done (#10) |
+| 9 | Deploy to GitHub Pages from CI when `main` passes (today `pnpm run deploy` is run by hand) | Done (#10) |
 
 ### Note on step 3: Tachyons (resolved in #7)
 
@@ -120,7 +120,7 @@ Checked 2026-12-19:
    `.wrap .pic img { max-height: none }` gives `max-height: none` unlayered
    (control) and `90%` inside `@layer theme { … }` (prove). Putting a theme's
    rules in a layer makes the fights with Anki's defaults worse, not better.
-2. **Not supported by AnkiMobile's oldest iOS.** `npm run check:anki`'s checker
+2. **Not supported by AnkiMobile's oldest iOS.** `pnpm check:anki`'s checker
    reports `css-cascade-layers` missing on `ios_saf 15.2-15.3` (AnkiMobile
    supports iOS 15.2+; Safari added layers in 15.4) for any `@layer` block or
    `@import … layer(…)`, and nothing for the same CSS without layers. Those
