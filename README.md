@@ -21,18 +21,18 @@ This app makes creating Anki cards using HTML and CSS easier, faster, and more f
 To get started working with the Anki Card Designer on your local machine, follow these steps:
 
 1. Clone the repository: `git clone https://github.com/your-username/anki-card-designer.git`
-2. Install dependencies: `npm install`
-3. Start the development server: `npm run dev`
+2. Install dependencies: `pnpm install`
+3. Start the development server: `pnpm dev`
 4. Open your browser and navigate to `http://localhost:5173/`
 
 ## Tests
 
-- `npm test` — unit tests (Vitest): template engine, designer state, session storage.
-- `npm run lint` — ESLint.
-- `npm run test:e2e` — end-to-end tests in Chromium against the dev server
-  (run `npx playwright install chromium` and `npm run test:fonts` once first).
+- `pnpm test` — unit tests (Vitest): template engine, designer state, session storage.
+- `pnpm lint` — ESLint.
+- `pnpm test:e2e` — end-to-end tests in Chromium against the dev server
+  (run `pnpm exec playwright install chromium` and `pnpm test:fonts` once first).
 
-- `npm run check:anki` — checks theme CSS against the engines Anki uses on each
+- `pnpm check:anki` — checks theme CSS against the engines Anki uses on each
   platform. See [compat/README.md](compat/README.md), which also explains the
   probe card for testing inside Anki itself.
 
@@ -51,14 +51,14 @@ Screenshot goldens catch any unintended change to how a design looks.
 
 Rendering is made repeatable: Google Fonts, this repo's jsDelivr files and
 Tachyons are served from local copies (`e2e/support/offline.js`; fetch the
-fonts once with `npm run test:fonts`), remote images and pages get fixed
+fonts once with `pnpm test:fonts`), remote images and pages get fixed
 stand-ins, and all motion (CSS, Web Animations, SVG `<animate>`) is frozen
 before the screenshot.
 
 Goldens differ between browser builds and between OS fallback fonts, so they
 are made and compared only in Playwright's Docker image:
 
-- `npm run goldens` compares, `npm run goldens:update` regenerates (needs Docker).
+- `pnpm goldens` compares, `pnpm goldens:update` regenerates (needs Docker).
 - In CI they run in the same image. To create or refresh them there, run the
   CI workflow manually (Actions → CI → Run workflow) with **update_snapshots**
   checked. The run pushes the new images to a branch named
@@ -67,11 +67,11 @@ are made and compared only in Playwright's Docker image:
   `playwright-goldens` artifact.)
 
 Until goldens exist, those tests are skipped with a message; after that, a
-missing golden fails. `npm run test:e2e` runs everything except the goldens.
+missing golden fails. `pnpm test:e2e` runs everything except the goldens.
 
 ## Responsive check
 
-`npm run test:responsive` (about 15 minutes; also runs in CI) renders every
+`pnpm test:responsive` (about 15 minutes; also runs in CI) renders every
 design, every sample card and both sides in the page structure of Anki desktop
 (1280, 1920 and 800 px wide) and of AnkiDroid (360 and 412 px phones, an 800 px
 tablet), and audits each page:

@@ -1,6 +1,6 @@
 // Fetch the web fonts the built-in themes load from Google Fonts, so e2e tests
 // and design goldens render with the real fonts and no network access.
-//   npm run test:fonts
+//   pnpm test:fonts
 //
 // Installs pinned @fontsource packages into a temporary folder and copies only
 // the faces the themes request, and only the character subsets their text
@@ -66,7 +66,7 @@ const tmp = mkdtempSync(join(tmpdir(), "test-fonts-"));
 try {
   writeFileSync(join(tmp, "package.json"), "{}");
   console.log(`Installing ${Object.keys(PINNED).length} pinned @fontsource packages…`);
-  execFileSync("npm", ["install", "--no-audit", "--no-fund", "--no-save",
+  execFileSync("pnpm", ["add",
     ...Object.entries(PINNED).map(([p, v]) => `${p}@${v}`)], { cwd: tmp, stdio: "inherit", shell: process.platform === "win32" });
 
   rmSync(out, { recursive: true, force: true });

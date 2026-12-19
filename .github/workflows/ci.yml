@@ -16,18 +16,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run lint
-      - run: npm test
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm test
       - name: Check theme CSS against Anki's engines
-        run: npm run check:anki -- --verbose
+        run: pnpm check:anki --verbose
       - name: Probe card is up to date with the themes
-        run: npm run probe:generate && git diff --exit-code compat/probe
-      - run: npm run build
+        run: pnpm probe:generate && git diff --exit-code compat/probe
+      - run: pnpm build
 
   e2e:
     runs-on: ubuntu-latest
@@ -42,15 +43,16 @@ jobs:
       options: --ipc=host
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: npm
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - name: Container image matches @playwright/test
         run: |
-          test "$(node -p "require('./package-lock.json').packages['node_modules/@playwright/test'].version")" = "1.60.0" \
+          test "$(node -p "require('@playwright/test/package.json').version")" = "1.60.0" \
             || { echo "Update the container image tag in ci.yml to match @playwright/test"; exit 1; }
-      - run: npm ci
       - name: Cache test fonts
         id: fonts
         uses: actions/cache@v4
@@ -58,14 +60,14 @@ jobs:
           path: e2e/.fonts
           key: test-fonts-${{ hashFiles('scripts/fetch-test-fonts.mjs', 'public/*.json') }}
       - if: steps.fonts.outputs.cache-hit != 'true'
-        run: npm run test:fonts
+        run: pnpm test:fonts
       - name: Behaviour tests
-        run: npx playwright test --project=chromium
+        run: pnpm exec playwright test --project=chromium
       - name: Screenshot goldens
-        run: npx playwright test --project=goldens ${{ inputs.update_snapshots && '--update-snapshots' || '' }}
+        run: pnpm exec playwright test --project=goldens ${{ inputs.update_snapshots && '--update-snapshots' || '' }}
       - name: Responsive layout audit (every design, phone to desktop)
         if: ${{ !cancelled() }}
-        run: npx playwright test --project=responsive
+        run: pnpm exec playwright test --project=responsive
       - name: Upload report
         if: always()
         uses: actions/upload-artifact@v4

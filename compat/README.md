@@ -15,7 +15,7 @@ AnkiDroid or AnkiMobile raise their requirements.
 
 There are two tools, and they cover different gaps.
 
-## 1. `npm run check:anki` — predicts, from caniuse data
+## 1. `pnpm check:anki` — predicts, from caniuse data
 
 Checks every built-in theme's CSS against the targets above (doiuse plus the
 value rules in `valueRules.js`) and fails on CSS an Anki app does not
@@ -45,7 +45,7 @@ To use it in Anki:
 
 `probe/probe.html` runs the same probe as a plain web page, in any browser.
 
-Regenerate after changing themes: `npm run probe:generate` (CI fails if the
+Regenerate after changing themes: `pnpm probe:generate` (CI fails if the
 committed files are out of date).
 
 Limits: the probe tests what an engine *parses* (`CSS.supports`,

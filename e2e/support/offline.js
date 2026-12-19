@@ -1,6 +1,6 @@
 // Serve everything a design loads from local files, so rendering is the same on
 // every machine and needs no network:
-// - Google Fonts → fonts fetched by `npm run test:fonts` (e2e/.fonts)
+// - Google Fonts → fonts fetched by `pnpm test:fonts` (e2e/.fonts)
 // - jsDelivr copies of this repo's public/ files → public/
 // - Tachyons from unpkg → node_modules/tachyons
 // - other remote images → a fixed fixture picture
@@ -27,7 +27,7 @@ let manifest;
 function fontManifest() {
   if (!manifest) {
     const file = resolve(FONT_DIR, "manifest.json");
-    if (!existsSync(file)) throw new Error("Test fonts are missing: run `npm run test:fonts` once.");
+    if (!existsSync(file)) throw new Error("Test fonts are missing: run `pnpm test:fonts` once.");
     manifest = JSON.parse(readFileSync(file, "utf8"));
   }
   return manifest;

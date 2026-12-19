@@ -22,7 +22,7 @@ export default defineConfig({
     },
     {
       // Screenshot goldens: compared only in Playwright's Docker image
-      // (CI, or `npm run goldens` locally), where they were made.
+      // (CI, or `pnpm goldens` locally), where they were made.
       name: 'goldens',
       use: { browserName: 'chromium' },
       testMatch: /\.goldens\.spec\.js$/,
@@ -36,7 +36,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npx vite --port 15173 --strictPort',
+    command: 'pnpm exec vite --port 15173 --strictPort',
     url: 'http://localhost:15173/anki-card-test-1/',
     reuseExistingServer: false,
   },
