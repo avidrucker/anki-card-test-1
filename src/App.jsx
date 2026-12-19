@@ -7,7 +7,9 @@ import CardPreview from "./preview/CardPreview";
 import {
   designerReducer, initialState, actions, editorText, toDesign, TAB,
 } from "./designer/designerState";
-import { loadSession, saveSession, chooseStartingDesign } from "./designer/session";
+import Modal from "./components/Modal";
+import { findActiveContent, stripActiveContent, summarizeFindings } from "./designer/activeContent";
+import { loadSession, saveSession, chooseStartingDesign, migrateLegacySession } from "./designer/session";
 import { copyIcon, checkIcon, eyeIcon, eyeSlashIcon } from "./icons";
 import CodeMirror from "@uiw/react-codemirror";
 import { EditorView } from "@codemirror/view";
@@ -92,10 +94,11 @@ function App() {
   const [nameDraft, setNameDraft] = useState("");
   const nameInputRef = useRef(null);
   const aboutBtnRef = useRef(null);
-  const aboutModalRef = useRef(null);
   const [cardData, setCardData] = useState({});
   const [editorViewCollapsed, setEditorViewCollapsed] = useState(false);
   const [isAboutOpen, setIsAboutOpen] = useState(false);
+  // A design read from a file that has scripts, waiting for the user's choice.
+  const [pendingImport, setPendingImport] = useState(null);
   // Only the latest design request may apply its result (fast switching
   // could otherwise let an older, slower fetch overwrite a newer choice).
   const designRequest = useRef(0);
@@ -113,6 +116,7 @@ function App() {
 
   // Restore the previous session (or load the default design) once on start.
   useEffect(() => {
+    migrateLegacySession(localStorage);
     const session = loadSession(localStorage);
     dispatch(actions.uiRestored(session.ui));
     const start = chooseStartingDesign(session, findCatalogFile);
@@ -164,29 +168,6 @@ function App() {
     if (editingName) nameInputRef.current?.focus();
   }, [editingName]);
 
-  useEffect(() => {
-    if (!isAboutOpen) {
-      aboutBtnRef.current?.focus();
-      return;
-    }
-    const modal = aboutModalRef.current;
-    if (!modal) return;
-    const focusables = [...modal.querySelectorAll('button, [href], [tabindex]:not([tabindex="-1"])')];
-    focusables[0]?.focus();
-    const onKey = (e) => {
-      if (e.key === 'Escape') { setIsAboutOpen(false); return; }
-      if (e.key !== 'Tab') return;
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault(); last?.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault(); first?.focus();
-      }
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [isAboutOpen]);
 
   const handleTabChange = (newTab) => {
     dispatch(actions.tabSelected(newTab));
@@ -215,17 +196,24 @@ function App() {
     const reader = new FileReader();
     reader.onload = (e) => {
       try {
-        const jsonData = JSON.parse(e.target.result);
-        designRequest.current++;
-        // An imported design is the user's own work: keep it across reloads
-        // even if it shares a name with a built-in design.
-        dispatch(actions.designLoaded(toDesign(jsonData), { modified: true }));
+        const design = toDesign(JSON.parse(e.target.result));
+        const findings = findActiveContent(design);
+        if (findings.length) setPendingImport({ design, findings });
+        else finishImport(design);
       } catch (error) {
         console.error("Error parsing JSON:", error);
         alert("Invalid JSON file");
       }
     };
     reader.readAsText(file);
+  };
+
+  const finishImport = (design) => {
+    setPendingImport(null);
+    designRequest.current++;
+    // An imported design is the user's own work: keep it across reloads
+    // even if it shares a name with a built-in design.
+    dispatch(actions.designLoaded(design, { modified: true }));
   };
 
   const loadDesignFromJSON = () => {
@@ -492,20 +480,7 @@ function App() {
       </div>
 
       {isAboutOpen && (
-        <div
-          className="fixed top-0 left-0 w-100 h-100 flex items-center justify-center"
-          style={{ background: "rgba(0,0,0,0.6)", zIndex: 1000 }}
-          onClick={() => setIsAboutOpen(false)}
-        >
-          <div
-            ref={aboutModalRef}
-            className="bg-dark-gray white ba b--gray pa4 br3 mw6 w-90"
-            style={{ maxHeight: "80vh", overflowY: "auto" }}
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="about-title"
-          >
+        <Modal titleId="about-title" onClose={() => setIsAboutOpen(false)} returnFocusTo={aboutBtnRef}>
             <div className="flex justify-between items-center mb3">
               <h2 id="about-title" className="ma0 f4">About Card Designer</h2>
               <button
@@ -553,8 +528,35 @@ function App() {
                 ))}
               </tbody>
             </table>
+        </Modal>
+      )}
+
+      {pendingImport && (
+        <Modal titleId="import-title" onClose={() => setPendingImport(null)} initialFocus="[data-default]">
+          <h2 id="import-title" className="mt0 mb3 f4">This design contains scripts</h2>
+          <p className="mt0 mb2">
+            <strong>{pendingImport.design.name}</strong> has code that runs in the preview, with the same
+            access as the designer itself, including your saved work in this browser:
+          </p>
+          <ul className="mt0 mb3 f6 code" aria-label="Scripts found">
+            {summarizeFindings(pendingImport.findings).map((f) => <li key={f}>{f}</li>)}
+          </ul>
+          <p className="mt0 mb3">
+            Built-in designs use scripts like these for replay buttons and fallback images. Only load
+            scripts from a design you trust. Without them, those buttons and fallbacks stop working.
+          </p>
+          <div className="flex flex-wrap justify-end">
+            <button data-default className="ph3 pv2 mr2 mb2 bg-transparent white ba b--gray br2 pointer" onClick={() => setPendingImport(null)}>
+              Cancel
+            </button>
+            <button className="ph3 pv2 mr2 mb2 bg-transparent white ba b--gray br2 pointer" onClick={() => finishImport(stripActiveContent(pendingImport.design))}>
+              Load without scripts
+            </button>
+            <button className="ph3 pv2 mb2 bg-light-blue near-black ba b--light-blue br2 pointer" onClick={() => finishImport(pendingImport.design)}>
+              Load with scripts
+            </button>
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   );

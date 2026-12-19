@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { loadSession, saveSession, parseCardIndex, chooseStartingDesign } from "../designer/session";
+import { loadSession, saveSession, parseCardIndex, chooseStartingDesign, migrateLegacySession, KEY_PREFIX } from "../designer/session";
 
 const memoryStorage = (init = {}) => {
   const m = new Map(Object.entries(init));
@@ -44,13 +44,15 @@ describe("saveSession / loadSession", () => {
   });
 
   it("reads sessions saved by older versions (no designModified key)", () => {
-    const s = loadSession(memoryStorage({ designName: "Index Card", frontHtml: "f", backHtml: "b", cardCss: "c" }));
+    const storage = memoryStorage({ designName: "Index Card", frontHtml: "f", backHtml: "b", cardCss: "c" });
+    migrateLegacySession(storage);
+    const s = loadSession(storage);
     expect(s.modified).toBe(false);
     expect(s.design).toEqual({ name: "Index Card", frontHtml: "f", backHtml: "b", cardCss: "c" });
   });
 
   it("keeps empty-string content (an empty design is still a design)", () => {
-    const s = loadSession(memoryStorage({ designName: "Blank", frontHtml: "", backHtml: "", cardCss: "" }));
+    const s = loadSession(memoryStorage({ [`${KEY_PREFIX}designName`]: "Blank", [`${KEY_PREFIX}frontHtml`]: "", [`${KEY_PREFIX}backHtml`]: "", [`${KEY_PREFIX}cardCss`]: "" }));
     expect(s.design).toEqual({ name: "Blank", frontHtml: "", backHtml: "", cardCss: "" });
   });
 });
@@ -77,5 +79,50 @@ describe("chooseStartingDesign", () => {
   });
   it("falls back to the default design", () => {
     expect(chooseStartingDesign(session(), catalog)).toEqual({ source: "default" });
+  });
+});
+
+describe("storage keys", () => {
+  const state = {
+    design: { name: "Mine", frontHtml: "f", backHtml: "b", cardCss: "c" },
+    modified: true, activeTab: "cardCss", viewSide: "back", cardIndex: 2,
+  };
+  const legacy = { designName: "Old", frontHtml: "of", backHtml: "ob", cardCss: "oc", designModified: "true", activeTab: "backHtml", viewSide: "back", cardIndex: "3" };
+
+  it("writes only prefixed keys", () => {
+    const storage = memoryStorage();
+    saveSession(storage, state);
+    const keys = [...storage.map.keys()];
+    expect(keys.length).toBe(8);
+    expect(keys.filter((k) => !k.startsWith(KEY_PREFIX))).toEqual([]);
+  });
+
+  it("does not read another app's bare keys as a session", () => {
+    const storage = memoryStorage({ activeTab: "settings", cardIndex: "7" });
+    expect(loadSession(storage).ui).toEqual({ activeTab: null, viewSide: null, cardIndex: null });
+  });
+
+  it("migrates a session saved under the old keys, leaving them in place", () => {
+    const storage = memoryStorage(legacy);
+    expect(migrateLegacySession(storage)).toBe(true);
+    expect(loadSession(storage)).toEqual({
+      name: "Old",
+      design: { name: "Old", frontHtml: "of", backHtml: "ob", cardCss: "oc" },
+      modified: true,
+      ui: { activeTab: "backHtml", viewSide: "back", cardIndex: 3 },
+    });
+    for (const [k, v] of Object.entries(legacy)) expect(storage.getItem(k)).toBe(v);
+  });
+
+  it("control: without migration the old session is not seen", () => {
+    expect(loadSession(memoryStorage(legacy)).design).toBe(null);
+  });
+
+  it("does not overwrite a newer session, and does nothing without an old one", () => {
+    const storage = memoryStorage(legacy);
+    saveSession(storage, state);
+    expect(migrateLegacySession(storage)).toBe(false);
+    expect(loadSession(storage).name).toBe("Mine");
+    expect(migrateLegacySession(memoryStorage({ activeTab: "x" }))).toBe(false);
   });
 });
