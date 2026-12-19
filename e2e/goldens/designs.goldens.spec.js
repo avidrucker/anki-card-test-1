@@ -22,6 +22,12 @@ const TARGETS = [
   { env: 'ankidroid', viewport: VIEWPORTS.ankidroid[0] },
   { env: 'desktop', viewport: VIEWPORTS.desktop[0] },
 ];
+// Known rendering noise. Glowing Blue Circuits (desktop, front) differs by
+// exactly 13 pixels in the same 8x7 px spot (x 34-41, y 275-281: the glowing
+// box's edge) in some CI runs with no change to the design or the harness
+// (seen 3 times, on PRs that do not touch rendering). Allow that much there
+// only; a real change to a design differs by far more pixels.
+const MAX_DIFF_PIXELS = { 'Glowing Blue Circuits|desktop-1280|front': 20 };
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 test.describe('design goldens', () => {
@@ -44,6 +50,7 @@ test.describe('design goldens', () => {
             animations: 'disabled',
             // Near-exact comparison (see playwright.config.js).
             threshold: 0.01,
+            maxDiffPixels: MAX_DIFF_PIXELS[`${theme}|${viewport.name}|${side}`] ?? 0,
           });
         });
       }
