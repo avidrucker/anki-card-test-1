@@ -1,4 +1,5 @@
 import { writeFileSync } from "fs";
+import { serializeDesign } from "../src/domain/designFormat.js";
 import { resolve, dirname } from "path";
 import { fileURLToPath } from "url";
 
@@ -1211,6 +1212,7 @@ const themes = [
 
 for (const theme of themes) {
   const path = pub(`${theme.designName}.json`);
-  writeFileSync(path, JSON.stringify(theme, null, 2));
+  const { designName: name, ...templates } = theme;
+  writeFileSync(path, JSON.stringify(serializeDesign({ name, ...templates }), null, 2));
   console.log(`wrote ${path}`);
 }

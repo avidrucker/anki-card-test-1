@@ -88,6 +88,20 @@ Each check has a red/green test in `e2e/layout-audit.spec.js`: a fixture with
 the problem must give exactly that finding, and the same fixture without it
 must give none.
 
+## Design files
+
+Built-in designs (`public/*.json`) and exported designs use one JSON format,
+read and written only by `src/domain/designFormat.js`:
+
+```json
+{ "formatVersion": 1, "designName": "…", "frontHtml": "…", "backHtml": "…", "cardCss": "…" }
+```
+
+Files without `formatVersion` (exported before December 2026) are version 0
+and still import. A file from a newer version of the designer is refused with
+a message rather than loaded wrongly. To add a built-in design, add its file to
+`public/`; the design list is generated from that folder.
+
 ## Usage
 
 1. Open the Anki Card Designer in your browser.
