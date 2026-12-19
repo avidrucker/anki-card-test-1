@@ -65,6 +65,9 @@ jobs:
         run: pnpm exec playwright test --project=chromium
       - name: Screenshot goldens
         run: pnpm exec playwright test --project=goldens ${{ inputs.update_snapshots && '--update-snapshots' || '' }}
+      - name: Where screenshots differ (on failure)
+        if: failure()
+        run: node scripts/summarize-screenshot-diffs.mjs test-results
       - name: Responsive layout audit (every design, phone to desktop)
         if: ${{ !cancelled() }}
         run: pnpm exec playwright test --project=responsive
