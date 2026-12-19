@@ -12,3 +12,25 @@ export function stripBundledImports(css) {
     BUNDLED_IMPORTS.some((b) => url.includes(b)) ? "" : rule
   );
 }
+
+// Leading comments/whitespace, then one @charset/@import statement.
+const LEADING_STATEMENT = /^(?:\s+|\/\*[\s\S]*?\*\/)*@(?:charset|import)\b(?:"[^"]*"|'[^']*'|[^;"'])*;/;
+
+/**
+ * Split CSS into its leading @charset/@import statements and the rest.
+ * The preview puts them in separate <style> elements so that editing the
+ * rest does not make the browser re-fetch the imported stylesheets (and drop
+ * their fonts while it does). An @import anywhere else is invalid CSS that
+ * browsers ignore, so it stays in `rest`, where it is ignored the same way.
+ * @param {string} css
+ * @returns {{ imports: string, rest: string }}
+ */
+export function splitLeadingImports(css) {
+  let imports = "";
+  let rest = css;
+  for (let m; (m = LEADING_STATEMENT.exec(rest)); ) {
+    imports += m[0];
+    rest = rest.slice(m[0].length);
+  }
+  return { imports, rest };
+}

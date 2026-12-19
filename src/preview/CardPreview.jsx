@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import tachyonsHref from "tachyons/css/tachyons.min.css?url";
 import { buildFrameDocument, MESSAGE } from "./frameDocument";
-import { stripBundledImports } from "./cardCss";
+import { splitLeadingImports, stripBundledImports } from "./cardCss";
 
 /**
  * Renders card HTML + CSS in a sandboxed iframe, isolated from the designer.
@@ -35,8 +35,9 @@ export default function CardPreview({ css, html }) {
     renderId.current += 1;
     // Lets tests wait for the frame to show exactly this render.
     if (frameRef.current) frameRef.current.dataset.renderId = String(renderId.current);
+    const { imports, rest } = splitLeadingImports(stripBundledImports(css));
     frameRef.current?.contentWindow?.postMessage(
-      { type: MESSAGE.RENDER, css: stripBundledImports(css), html, renderId: renderId.current },
+      { type: MESSAGE.RENDER, imports, css: rest, html, renderId: renderId.current },
       window.location.origin
     );
   }, [ready, css, html]);

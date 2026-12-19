@@ -41,12 +41,15 @@ body { display: flex; flex-direction: column; }
 const CARD_LAYOUT_CSS = `#card-root { flex: 1 1 auto; min-height: 0; overflow-y: auto; }`;
 
 function frameScript() {
+  const imports = document.getElementById("card-css-imports");
   const style = document.getElementById("card-css");
   const root = document.getElementById("card-root");
   window.addEventListener("message", (event) => {
     if (event.source !== window.parent) return;
     const data = event.data || {};
     if (data.type !== "__RENDER__") return;
+    // Imports live in their own <style>: rewriting it re-fetches them.
+    if (imports.textContent !== data.imports) imports.textContent = data.imports;
     if (style.textContent !== data.css) style.textContent = data.css;
     if (root.innerHTML !== data.html) root.innerHTML = data.html;
     document.documentElement.dataset.renderId = String(data.renderId);
@@ -70,6 +73,7 @@ export function buildFrameDocument({ baseHref, tachyonsHref }) {
 <base href="${baseHref}">
 <link rel="stylesheet" href="${tachyonsHref}">
 <style>${INHERITED_APP_CSS}${CARD_LAYOUT_CSS}</style>
+<style id="card-css-imports"></style>
 <style id="card-css"></style>
 </head>
 <body>
