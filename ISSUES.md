@@ -1011,6 +1011,13 @@ The `isLoadingTabContentRef` guard was intended to prevent this but is set async
 4. Verify: cursor remains at the insertion point after every keystroke — it does not jump to the top of the file.
 5. Switch tabs and back; verify content and cursor position are restored correctly.
 
+**Follow-up (2026-12):** a rarer form of the jump remained: when React rendered
+after CodeMirror already held a newer keystroke, the older text was pushed back
+into the editor (about 1 run in 20 of a fast-typing e2e test). The editor now
+receives text only for app-driven changes (design load, tab switch, format);
+see `editor` in `src/designer/designerState.js`. Regression test: "fast typing
+lands in order" in `e2e/editor-state.spec.js` (40/40 runs pass).
+
 ---
 
 ## Issue 37 — About modal uses white/light theme instead of app dark theme

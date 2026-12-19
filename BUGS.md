@@ -17,3 +17,10 @@
 **Fix (applied):** Move all custom properties into `.sp-card { --sp-*: ...; }` so they are scoped to the card element and its descendants. Remove the `html, body, div#qa` line (it is only needed for Anki's native renderer, not the in-browser designer, and the `.card-container` scoping pass cannot safely handle comma-separated selectors that mix card and document elements).
 
 **Status:** Resolved — Steampunk redesign scopes all variables under `.sp-card`.
+
+**Follow-up (root cause removed):** the card preview now renders in its own
+`<iframe>` document (`src/preview/`), so no theme CSS can reach the designer.
+The regex scoping in `applyStyles` is gone, along with its other failure modes:
+`@media`/`@supports` blocks, `}` inside strings, and `@keyframes` swallowing the
+rules after it. Six built-in themes still contained `html, body, div#qa`; they no
+longer leak. Regression tests: `e2e/preview-isolation.spec.js`.

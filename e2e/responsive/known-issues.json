@@ -1,0 +1,4 @@
+{
+  "_comment": "Layout errors the responsive check reports without failing. Each entry: theme, check, optional element (as printed), and a note saying why it is accepted or when it will be fixed.",
+  "issues": []
+}

@@ -1,98 +1,52 @@
 import { test, expect } from '@playwright/test';
+import { gotoFresh, switchDesign, selectedTab } from './helpers.js';
 
-async function waitForAppReady(page) {
-  await page.waitForSelector('.card-container');
-  await page.waitForFunction(() => {
-    const ds = document.getElementById('dynamic-styles');
-    return ds && ds.textContent.length > 0;
-  });
-}
-
-/** Returns the text of the currently active editor tab, or null. */
-async function getActiveTab(page) {
-  return page.evaluate(() => {
-    const active = [...document.querySelectorAll('.tabs button')].find(
-      (b) => b.classList.contains('fw6')
-    );
-    return active ? active.textContent.trim() : null;
-  });
-}
-
-/** Returns the text of the currently active view button, or null. */
-async function getActiveView(page) {
-  return page.evaluate(() => {
-    const active = [...document.querySelectorAll('.view-tabs button')].find(
-      (b) => b.classList.contains('active')
-    );
-    return active ? active.textContent.trim() : null;
-  });
-}
-
-/** Select a theme and wait for styles to settle. */
-async function switchDesign(page, label) {
-  await page.selectOption('select', { label });
-  await page.waitForFunction(() => document.getElementById('dynamic-styles') !== null);
-  await page.waitForTimeout(150);
-}
+const editorTab = (page) => selectedTab(page, 'Editor');
+const previewSide = (page) => selectedTab(page, 'Preview side');
 
 test.describe('Design switching preserves editor tab and view (issue 13)', () => {
   test.beforeEach(async ({ page }) => {
-    await page.addInitScript(() => localStorage.clear());
-    await page.goto('/');
-    await waitForAppReady(page);
+    await gotoFresh(page);
   });
 
   test('default state is Back HTML tab + Back View', async ({ page }) => {
-    expect(await getActiveTab(page)).toBe('Back HTML');
-    expect(await getActiveView(page)).toBe('Back View');
+    expect(await editorTab(page)).toBe('Back HTML');
+    expect(await previewSide(page)).toBe('Back View');
   });
 
-  test('stays on Front HTML tab when switching design', async ({ page }) => {
-    await page.getByRole('button', { name: 'Front HTML' }).click();
-    expect(await getActiveTab(page)).toBe('Front HTML');
+  const cases = [
+    { start: ['Front HTML'], design: 'Index Card', tab: 'Front HTML', side: 'Front View' },
+    { start: ['CSS'], design: 'Index Card', tab: 'CSS', side: 'Back View' },
+    { start: ['Front View'], design: 'Index Card', tab: 'Front HTML', side: 'Front View' },
+    { start: ['Front HTML', 'Front View'], design: 'Blackboard and Chalk', tab: 'Front HTML', side: 'Front View' },
+    { start: [], design: 'Blackboard and Chalk', tab: 'Back HTML', side: 'Back View' },
+  ];
 
+  for (const { start, design, tab, side } of cases) {
+    test(`after [${start.join(', ') || 'defaults'}] → ${design}: stays on ${tab} + ${side}`, async ({ page }) => {
+      for (const name of start) await page.getByRole('tab', { name }).click();
+      // Control: the starting state is what we think it is before switching.
+      expect(await editorTab(page)).toBe(tab);
+      expect(await previewSide(page)).toBe(side);
+
+      await switchDesign(page, design);
+
+      expect(await editorTab(page)).toBe(tab);
+      expect(await previewSide(page)).toBe(side);
+    });
+  }
+
+  test('switching design survives a slow theme fetch', async ({ page }) => {
+    // Simulates a slow network / CI runner. With a fixed sleep instead of
+    // switchDesign's wait, this test would read the tabs before the new design
+    // arrived and pass even if loading a design reset them.
+    await page.route(/Index%20Card\.json$/, async (route) => {
+      await new Promise((r) => setTimeout(r, 500));
+      await route.continue();
+    });
+    await page.getByRole('tab', { name: 'Front HTML' }).click();
     await switchDesign(page, 'Index Card');
-
-    expect(await getActiveTab(page)).toBe('Front HTML');
-  });
-
-  test('stays on CSS tab when switching design', async ({ page }) => {
-    await page.getByRole('button', { name: 'CSS' }).click();
-    expect(await getActiveTab(page)).toBe('CSS');
-
-    await switchDesign(page, 'Index Card');
-
-    expect(await getActiveTab(page)).toBe('CSS');
-  });
-
-  test('stays on Front View when switching design', async ({ page }) => {
-    await page.getByRole('button', { name: 'Front View' }).click();
-    expect(await getActiveView(page)).toBe('Front View');
-
-    await switchDesign(page, 'Index Card');
-
-    expect(await getActiveView(page)).toBe('Front View');
-  });
-
-  test('stays on Front HTML + Front View when switching design', async ({ page }) => {
-    await page.getByRole('button', { name: 'Front HTML' }).click();
-    await page.getByRole('button', { name: 'Front View' }).click();
-    expect(await getActiveTab(page)).toBe('Front HTML');
-    expect(await getActiveView(page)).toBe('Front View');
-
-    await switchDesign(page, 'Blackboard and Chalk');
-
-    expect(await getActiveTab(page)).toBe('Front HTML');
-    expect(await getActiveView(page)).toBe('Front View');
-  });
-
-  test('stays on Back HTML + Back View when switching design', async ({ page }) => {
-    expect(await getActiveTab(page)).toBe('Back HTML');
-    expect(await getActiveView(page)).toBe('Back View');
-
-    await switchDesign(page, 'Blackboard and Chalk');
-
-    expect(await getActiveTab(page)).toBe('Back HTML');
-    expect(await getActiveView(page)).toBe('Back View');
+    expect(await editorTab(page)).toBe('Front HTML');
+    expect(await previewSide(page)).toBe('Front View');
   });
 });

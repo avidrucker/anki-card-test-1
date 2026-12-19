@@ -25,6 +25,69 @@ To get started working with the Anki Card Designer on your local machine, follow
 3. Start the development server: `npm run dev`
 4. Open your browser and navigate to `http://localhost:5173/`
 
+## Tests
+
+- `npm test` — unit tests (Vitest): template engine, designer state, session storage.
+- `npm run lint` — ESLint.
+- `npm run test:e2e` — end-to-end tests in Chromium against the dev server
+  (run `npx playwright install chromium` and `npm run test:fonts` once first).
+
+- `npm run check:anki` — checks theme CSS against the engines Anki uses on each
+  platform. See [compat/README.md](compat/README.md), which also explains the
+  probe card for testing inside Anki itself.
+
+CI (`.github/workflows/ci.yml`) runs all of these on every push and pull request.
+## Design goldens
+
+Screenshot goldens catch any unintended change to how a design looks.
+
+- `e2e/goldens/designs.goldens.spec.js`: every built-in design, front and back,
+  on a phone (AnkiDroid's page, 412×915) and on desktop (Anki desktop's
+  reviewer page, 1280×800). Cards render in `e2e/harness/`, which reproduces
+  each app's page structure and base CSS (sources in
+  `e2e/harness/environments.js`).
+- `e2e/goldens/preview.goldens.spec.js`: the designer's own preview for a few
+  designs.
+
+Rendering is made repeatable: Google Fonts, this repo's jsDelivr files and
+Tachyons are served from local copies (`e2e/support/offline.js`; fetch the
+fonts once with `npm run test:fonts`), remote images and pages get fixed
+stand-ins, and all motion (CSS, Web Animations, SVG `<animate>`) is frozen
+before the screenshot.
+
+Goldens differ between browser builds and between OS fallback fonts, so they
+are made and compared only in Playwright's Docker image:
+
+- `npm run goldens` compares, `npm run goldens:update` regenerates (needs Docker).
+- In CI they run in the same image. To create or refresh them there, run the
+  CI workflow manually (Actions → CI → Run workflow) with **update_snapshots**
+  checked. The run pushes the new images to a branch named
+  `goldens/run-<run id>`; open a pull request from it, look at the images in
+  GitHub's diff view, and merge. (They are also uploaded as the
+  `playwright-goldens` artifact.)
+
+Until goldens exist, those tests are skipped with a message; after that, a
+missing golden fails. `npm run test:e2e` runs everything except the goldens.
+
+## Responsive check
+
+`npm run test:responsive` (about 15 minutes; also runs in CI) renders every
+design, every sample card and both sides in the page structure of Anki desktop
+(1280, 1920 and 800 px wide) and of AnkiDroid (360 and 412 px phones, an 800 px
+tablet), and audits each page:
+
+- **Errors fail the run:** sideways scrolling, text cut off or covered, images
+  squashed or broken, assets that fail to load. To accept one deliberately, add
+  it to `e2e/responsive/known-issues.json` with a note.
+- **Warnings are printed and attached to the report:** text contrast below WCAG
+  AA (measured on the screenshot, so it sees photos and gradients), text
+  overlapping text, words broken mid-word, cut-off placeholders, small text or
+  tap targets on phones, nested scroll areas.
+
+Each check has a red/green test in `e2e/layout-audit.spec.js`: a fixture with
+the problem must give exactly that finding, and the same fixture without it
+must give none.
+
 ## Usage
 
 1. Open the Anki Card Designer in your browser.

@@ -112,7 +112,7 @@ const youDiedCss = `\
   top: 1.25rem;
   left: 0; right: 0;
   text-align: center;
-  font-size: 2.2rem;
+  font-size: clamp(1rem, 5.5vw, 2.2rem); /* one line on phones */
   font-weight: 900;
   letter-spacing: 0.45em;
   text-transform: uppercase;
@@ -1043,6 +1043,7 @@ const halftoneCss = `\
 .ht-pic img {
   display: block;
   width: 100%;
+  object-fit: cover; /* Anki caps image height; crop rather than squash */
 }
 
 .ht-pic::after {

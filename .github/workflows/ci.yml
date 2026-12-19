@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      update_snapshots:
+        description: "Regenerate the screenshot goldens and push them to a new branch (goldens/run-<id>) to review and merge"
+        type: boolean
+        default: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - name: Check theme CSS against Anki's engines
+        run: npm run check:anki -- --verbose
+      - name: Probe card is up to date with the themes
+        run: npm run probe:generate && git diff --exit-code compat/probe
+      - run: npm run build
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: check
+    # Write access only so an update_snapshots run can push its goldens branch.
+    permissions:
+      contents: write
+    # Playwright's own image: the environment the screenshot goldens are made
+    # in. Keep the tag equal to the @playwright/test version.
+    container:
+      image: mcr.microsoft.com/playwright:v1.60.0-noble
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Container image matches @playwright/test
+        run: |
+          test "$(node -p "require('./package-lock.json').packages['node_modules/@playwright/test'].version")" = "1.60.0" \
+            || { echo "Update the container image tag in ci.yml to match @playwright/test"; exit 1; }
+      - run: npm ci
+      - name: Cache test fonts
+        id: fonts
+        uses: actions/cache@v4
+        with:
+          path: e2e/.fonts
+          key: test-fonts-${{ hashFiles('scripts/fetch-test-fonts.mjs', 'public/*.json') }}
+      - if: steps.fonts.outputs.cache-hit != 'true'
+        run: npm run test:fonts
+      - name: Behaviour tests
+        run: npx playwright test --project=chromium
+      - name: Screenshot goldens
+        run: npx playwright test --project=goldens ${{ inputs.update_snapshots && '--update-snapshots' || '' }}
+      - name: Responsive layout audit (every design, phone to desktop)
+        if: ${{ !cancelled() }}
+        run: npx playwright test --project=responsive
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+      - name: Upload regenerated goldens
+        if: inputs.update_snapshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-goldens
+          path: e2e/goldens/__goldens__/
+      - name: Push regenerated goldens to a branch
+        if: inputs.update_snapshots
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          branch="goldens/run-${{ github.run_id }}"
+          git switch -c "$branch"
+          git add e2e/goldens/__goldens__
+          if git diff --cached --quiet; then echo "Goldens unchanged; nothing to push."; exit 0; fi
+          git commit -m "test(goldens): regenerate screenshot goldens (run ${{ github.run_id }} on ${{ github.ref_name }})"
+          git push origin "$branch"
+          echo "Pushed $branch: open a pull request from it to review the images." >> "$GITHUB_STEP_SUMMARY"
