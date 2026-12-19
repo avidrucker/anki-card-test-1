@@ -99,3 +99,34 @@ jobs:
           git commit -m "test(goldens): regenerate screenshot goldens (run ${{ github.run_id }} on ${{ github.ref_name }})"
           git push origin "$branch"
           echo "Pushed $branch: open a pull request from it to review the images." >> "$GITHUB_STEP_SUMMARY"
+
+  # Publish to GitHub Pages (the gh-pages branch, as `pnpm run deploy` does)
+  # after every push to main whose checks and browser tests all pass.
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [check, e2e]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    # One deploy at a time; a newer push to main replaces a queued one.
+    concurrency:
+      group: deploy-pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Push build/ to the gh-pages branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          pnpm exec gh-pages --dist build \
+            --repo "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            --message "Deploy ${GITHUB_SHA} (CI run ${GITHUB_RUN_ID})"
