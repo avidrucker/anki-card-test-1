@@ -1,3 +1,4 @@
+import { SAMPLE_MEDIA_CSS } from "../../src/domain/sampleNote.js";
 // The page around a card in each Anki app, so goldens and responsive checks
 // see a design the way the app shows it. The CSS restates the layout rules of
 // each app's own stylesheet (values and sources below); it is not a copy.
@@ -62,7 +63,7 @@ video { max-width: 100%; }
 // matches what the designer shows. Scoped to that markup only: a design's own
 // use of Tachyons classes gets no help here, as in Anki.
 export const SAMPLE_MARKUP_CSS = `
-audio.dn { display: none; }
+${SAMPLE_MEDIA_CSS}
 .play-button {
   color: inherit; background-color: transparent; border: none; z-index: inherit;
   cursor: inherit; text-shadow: inherit; line-height: inherit;

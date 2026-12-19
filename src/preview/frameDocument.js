@@ -1,3 +1,4 @@
+import { SAMPLE_MEDIA_CSS } from "../domain/sampleNote";
 // The HTML document that runs inside the sandboxed preview <iframe>.
 //
 // Card CSS and HTML are rendered in their own document, so theme CSS cannot
@@ -60,9 +61,8 @@ function frameScript() {
 /**
  * @param {object} opts
  * @param {string} opts.baseHref  absolute URL relative asset paths resolve against
- * @param {string} opts.tachyonsHref  URL of the bundled Tachyons stylesheet
  */
-export function buildFrameDocument({ baseHref, tachyonsHref }) {
+export function buildFrameDocument({ baseHref }) {
   const script = `(${frameScript.toString()})();`
     .replace("__RENDER__", MESSAGE.RENDER)
     .replace("__READY__", MESSAGE.READY);
@@ -71,8 +71,7 @@ export function buildFrameDocument({ baseHref, tachyonsHref }) {
 <head>
 <meta charset="utf-8">
 <base href="${baseHref}">
-<link rel="stylesheet" href="${tachyonsHref}">
-<style>${INHERITED_APP_CSS}${CARD_LAYOUT_CSS}</style>
+<style>${INHERITED_APP_CSS}${CARD_LAYOUT_CSS}${SAMPLE_MEDIA_CSS}</style>
 <style id="card-css-imports"></style>
 <style id="card-css"></style>
 </head>
