@@ -56,7 +56,7 @@ test.describe('Editor and design state', () => {
     await expect(editor(page)).toContainText('/*kept-after-reload*/'); // control: the edit happened...
     // ...and was saved. (Leaving within milliseconds of the last keystroke can
     // beat the save; that is a different question from restoring a save.)
-    await expect.poll(() => page.evaluate(() => localStorage.getItem('cardCss'))).toContain('/*kept-after-reload*/');
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('ankiCardDesigner.cardCss'))).toContain('/*kept-after-reload*/');
 
     // Reload without the init script that clears localStorage.
     await page.goto('about:blank');
@@ -78,7 +78,7 @@ test.describe('Editor and design state', () => {
     await page.getByRole('tab', { name: 'CSS' }).click();
     // Control: the invalid CSS really is in the working copy. (CodeMirror only
     // renders visible lines, so read the saved copy rather than the DOM.)
-    expect(await page.evaluate(() => localStorage.getItem('cardCss'))).toContain('.unclosed { color: red;');
+    expect(await page.evaluate(() => localStorage.getItem('ankiCardDesigner.cardCss'))).toContain('.unclosed { color: red;');
     expect(errors).toEqual([]);
   });
 });
