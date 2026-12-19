@@ -19,15 +19,16 @@ import { html } from "@codemirror/lang-html";
 import { monokai } from "@uiw/codemirror-theme-monokai";
 
 
-const BTN_STYLE = "bn mr1 f6 br3 w35 pv2 dib pointer bg-gray";
+const BTN_STYLE = "bn mr1 f6 br3 w35 pv2 dib pointer bg-mid-gray";
 const NARROW_BTN_STYLE =
-  "bn f6 reverse-dim br3 ph2 pv2 ml1 dib pointer bg-gray white";
+  "bn f6 reverse-dim br3 ph2 pv2 ml1 dib pointer bg-mid-gray white";
 const BTN_STYLE_GLASS =
   "ba b--gray bw1 br3 dib pa2 w2 h2 pointer transparent-btn";
 const BTN_STYLE_TOGGLE =
   "ba b--gray f6 bw1 br3 w2 dib pa2 pointer transparent-btn";
+const TAB_LABELS = { [TAB.FRONT]: "Front HTML", [TAB.BACK]: "Back HTML", [TAB.CSS]: "CSS" };
 const ACTIVE_BTN_STYLE = "fw6 white";
-const INACTIVE_BTN_STYLE = "light-gray reverse-dim";
+const INACTIVE_BTN_STYLE = "near-white reverse-dim";
 const CARD_STYLE = "ba b--black-50";
 
 const availableDesigns = [
@@ -239,7 +240,11 @@ function App() {
   }, []);
 
   const editorExtensions = useMemo(
-    () => [activeTab === "cardCss" ? less() : html(), EditorView.lineWrapping],
+    () => [
+      activeTab === "cardCss" ? less() : html(),
+      EditorView.lineWrapping,
+      EditorView.contentAttributes.of({ "aria-label": `${TAB_LABELS[activeTab]} editor` }),
+    ],
     [activeTab]
   );
 
@@ -343,6 +348,7 @@ function App() {
           {/* Dropdown for selecting a design */}
           <select
             className="ph2 pv2 ml-auto-m dib bg-dark-gray white"
+            aria-label="Design"
             onChange={handleDesignChange}
             value={design?.name ?? ""}
           >
