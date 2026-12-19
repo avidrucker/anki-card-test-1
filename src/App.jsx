@@ -238,6 +238,11 @@ function App() {
     setCopied(false); // set copied icon back
   }, []);
 
+  const editorExtensions = useMemo(
+    () => [activeTab === "cardCss" ? less() : html(), EditorView.lineWrapping],
+    [activeTab]
+  );
+
   const handleToggleEditorView = () => setEditorViewCollapsed((c) => !c);
 
   const handleDesignChange = (event) => {
@@ -440,10 +445,7 @@ function App() {
                 onBlur={formatCode}
                 value={state.editor.text}
                 height="100%"
-                extensions={[
-                  activeTab === "cardCss" ? less() : html(),
-                  EditorView.lineWrapping,
-                ]}
+                extensions={editorExtensions}
                 theme={monokai}
                 onChange={onEditorChange}
               />
