@@ -1,0 +1,2 @@
+schoolbell-regular.woff2: Schoolbell by Font Diner, Inc. (Copyright (c) 2010), Apache License 2.0,
+from @fontsource/schoolbell 5.3.1 (Latin subset). Full licence: public/SchoolbellChalk-LICENSE.txt.

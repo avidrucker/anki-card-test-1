@@ -48,6 +48,13 @@ Screenshot goldens catch any unintended change to how a design looks.
   `e2e/harness/environments.js`).
 - `e2e/goldens/preview.goldens.spec.js`: the designer's own preview for a few
   designs.
+- `e2e/goldens/blackboard.apple-goldens.spec.js`: Blackboard and Chalk as
+  Apple users see it, in Chalkduster. Apple's licence does not allow this
+  project to serve Chalkduster, so the theme lists it first (used where it is
+  installed: macOS, iOS) and falls back to Schoolbell Chalk (an emboldened
+  Schoolbell, Apache 2.0, `public/SchoolbellChalk.woff2`). These goldens are
+  made and compared on CI's macOS runner (job `goldens-apple`), the only place
+  Chalkduster is installed; the update run pushes them to `goldens/run-<id>-macos`.
 
 Rendering is made repeatable: Google Fonts, this repo's jsDelivr files and
 Tachyons are served from local copies (`e2e/support/offline.js`; fetch the
