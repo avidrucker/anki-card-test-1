@@ -1,5 +1,5 @@
 // Reading and writing a design as a .json file (Import / Export).
-import { toDesign } from "./designerState";
+import { parseDesign, serializeDesign } from "../domain/designFormat";
 import { findActiveContent } from "./activeContent";
 
 /**
@@ -8,9 +8,10 @@ import { findActiveContent } from "./activeContent";
  * @returns {{ design: import("./designerState").Design, findings: string[] }}
  *   the design, and any script-capable content in it (see activeContent.js)
  * @throws {SyntaxError} if the file is not JSON
+ * @throws {import("../domain/designFormat").DesignFormatError} if it is not a design
  */
 export function readDesignFile(text) {
-  const design = toDesign(JSON.parse(text));
+  const design = parseDesign(JSON.parse(text));
   return { design, findings: findActiveContent(design) };
 }
 
@@ -18,6 +19,6 @@ export function readDesignFile(text) {
  * The file to export a design as.
  * @returns {{ filename: string, text: string }}
  */
-export function writeDesignFile({ name, frontHtml, backHtml, cardCss }) {
-  return { filename: `${name}.json`, text: JSON.stringify({ frontHtml, backHtml, cardCss, designName: name }) };
+export function writeDesignFile(design) {
+  return { filename: `${design.name}.json`, text: JSON.stringify(serializeDesign(design)) };
 }
