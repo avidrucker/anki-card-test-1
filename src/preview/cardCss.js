@@ -1,16 +1,22 @@
 // Pure helpers for the CSS that goes into the card preview frame.
 
-// @imports for libraries the preview frame already loads locally. They stay in
-// the saved design JSON so the CSS still works when pasted into Anki.
-const BUNDLED_IMPORTS = ["unpkg.com/tachyons"];
+// CDN @imports of libraries the designer ships with. A design keeps the CDN
+// URL (so its CSS works when pasted into Anki); the preview loads the
+// designer's own copy instead, and, as in Anki, only if the design imports it.
+const IMPORT_RULE = /@import\s+(?:url\()?\s*['"]?([^'")\s;]+)['"]?\s*\)?([^;]*);?/g;
 
-const IMPORT_RULE = /@import\s+(?:url\()?\s*['"]?([^'")\s;]+)['"]?\s*\)?[^;]*;?/g;
-
-/** Remove @import rules for libraries the preview already bundles. */
-export function stripBundledImports(css) {
-  return css.replace(IMPORT_RULE, (rule, url) =>
-    BUNDLED_IMPORTS.some((b) => url.includes(b)) ? "" : rule
-  );
+/**
+ * Point @imports of bundled libraries at local copies.
+ * @param {string} css
+ * @param {Record<string, string>} localCopies  CDN URL fragment -> local URL,
+ *   e.g. { "unpkg.com/tachyons": "https://host/app/assets/tachyons.min-1a2b.css" }
+ */
+export function localizeBundledImports(css, localCopies) {
+  return css.replace(IMPORT_RULE, (rule, url, rest) => {
+    const local = Object.entries(localCopies).find(([cdn]) => url.includes(cdn));
+    const media = rest.trim();
+    return local ? `@import url("${local[1]}")${media ? ` ${media}` : ""};` : rule;
+  });
 }
 
 // Leading comments/whitespace, then one @charset/@import statement.

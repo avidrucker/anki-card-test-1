@@ -5,6 +5,14 @@
 // [sound:…] tags in field text. This adapter produces the HTML the designer
 // has always shown for them.
 
+/**
+ * CSS the sample audio markup needs, supplied with the markup rather than by
+ * the design: the <audio> element is hidden and played by its ▶ button.
+ * (It used to rely on Tachyons' .dn, which the preview no longer loads unless
+ * the design imports it.)
+ */
+export const SAMPLE_MEDIA_CSS = "audio.dn { display: none; }";
+
 const audioHtml = (sources) =>
   sources
     .map(
