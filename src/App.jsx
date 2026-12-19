@@ -3,9 +3,6 @@ import "./App.css";
 import { formatDesignName, nextCardIndex, prevCardIndex } from "./cardUtils";
 import { renderCard } from "./domain/template";
 import { noteToFields, typeAnswerInput } from "./domain/sampleNote";
-import prettier from "prettier/standalone";
-import htmlParser from "prettier/plugins/html";
-import cssParser from "prettier/plugins/postcss";
 import CardPreview from "./preview/CardPreview";
 import {
   designerReducer, initialState, actions, editorText, toDesign, TAB,
@@ -17,7 +14,6 @@ import { EditorView } from "@codemirror/view";
 import { less } from "@codemirror/lang-less";
 import { html } from "@codemirror/lang-html";
 import { monokai } from "@uiw/codemirror-theme-monokai";
-import "highlight.js/styles/monokai-sublime.css";
 
 
 const BTN_STYLE = "bn mr1 f6 br3 w35 pv2 dib pointer bg-gray";
@@ -71,11 +67,17 @@ async function fetchJson(url) {
   return res.json();
 }
 
+// Prettier (~110 KB gzipped) is only needed when an editor loses focus, so it
+// is downloaded then rather than with the app.
 async function formatSource(text, tab) {
   const parser = tab === TAB.CSS ? "css" : "html";
+  const [{ default: prettier }, { default: plugin }] = await Promise.all([
+    import("prettier/standalone"),
+    parser === "css" ? import("prettier/plugins/postcss") : import("prettier/plugins/html"),
+  ]);
   return prettier.format(text, {
     parser,
-    plugins: [parser === "html" ? htmlParser : cssParser],
+    plugins: [plugin],
     tabWidth: 2,
     useTabs: false,
   });

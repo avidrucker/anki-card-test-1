@@ -95,3 +95,27 @@ test.describe('Editor and preview work per keystroke', () => {
       [...document.fonts].some((f) => f.family.replace(/"/g, '') === 'Bangers' && f.status === 'loaded'))).toBe(true);
   });
 });
+
+test.describe('Prettier loads on first use', () => {
+  test('not downloaded at start; downloaded and used when an editor loses focus', async ({ page }) => {
+    await serveOffline(page);
+    const prettierRequests = [];
+    page.on('request', (r) => { if (/prettier/i.test(r.url())) prettierRequests.push(r.url()); });
+    await gotoFresh(page);
+    await switchDesign(page, 'Index Card');
+    await waitForPreview(page);
+    expect(prettierRequests, 'Prettier requested while loading').toEqual([]);
+
+    // Use: make the CSS badly formatted, then blur. Formatting must still happen.
+    await page.getByRole('tab', { name: 'CSS' }).click();
+    await editor(page).locator('.cm-line').first().click();
+    await page.keyboard.press('ControlOrMeta+End');
+    await page.keyboard.type('\n.zz{color:red}');
+    await page.getByRole('tab', { name: 'Front HTML' }).click(); // blur -> format
+    await page.getByRole('tab', { name: 'CSS' }).click();
+    // The end of the stylesheet may be outside the editor's rendered viewport.
+    await expect.poll(() => page.evaluate(() => document.querySelector('.cm-content')?.cmView?.view.state.doc.toString() ?? ''))
+      .toContain('.zz {\n  color: red;\n}');
+    expect(prettierRequests.length, 'Prettier requested on first format').toBeGreaterThan(0);
+  });
+});
