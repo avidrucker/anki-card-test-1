@@ -18,7 +18,7 @@ export default defineConfig({
       // Behaviour tests: run anywhere.
       name: 'chromium',
       use: { browserName: 'chromium' },
-      testIgnore: /\.(goldens|responsive)\.spec\.js$/,
+      testIgnore: /(goldens|responsive)\.spec\.js$/,
     },
     {
       // Screenshot goldens: compared only in Playwright's Docker image
@@ -26,6 +26,14 @@ export default defineConfig({
       name: 'goldens',
       use: { browserName: 'chromium' },
       testMatch: /\.goldens\.spec\.js$/,
+      snapshotPathTemplate: '{testDir}/goldens/__goldens__/{testFileName}/{arg}{ext}',
+    },
+    {
+      // Goldens that need macOS's own fonts (Chalkduster, which this project
+      // may not serve): made and compared on CI's macOS runner.
+      name: 'goldens-apple',
+      use: { browserName: 'chromium' },
+      testMatch: /\.apple-goldens\.spec\.js$/,
       snapshotPathTemplate: '{testDir}/goldens/__goldens__/{testFileName}/{arg}{ext}',
     },
     {

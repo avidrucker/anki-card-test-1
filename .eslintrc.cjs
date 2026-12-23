@@ -13,7 +13,7 @@ module.exports = {
   plugins: ['react-refresh'],
   overrides: [
     {
-      files: ['*.config.js', 'e2e/**/*.js', 'scripts/**/*.mjs', 'test.cjs'],
+      files: ['*.config.js', 'e2e/**/*.js', 'scripts/**/*.mjs'],
       env: { node: true },
     },
   ],

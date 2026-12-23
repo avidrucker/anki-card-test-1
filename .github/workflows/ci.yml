@@ -100,11 +100,62 @@ jobs:
           git push origin "$branch"
           echo "Pushed $branch: open a pull request from it to review the images." >> "$GITHUB_STEP_SUMMARY"
 
+  # Goldens that need fonts macOS has installed (Chalkduster, which this
+  # project may not serve). Made and compared on GitHub's macOS image, with
+  # Playwright's own Chromium.
+  goldens-apple:
+    runs-on: macos-15
+    needs: check
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install chromium
+      - name: Cache test fonts
+        id: fonts
+        uses: actions/cache@v4
+        with:
+          path: e2e/.fonts
+          key: test-fonts-${{ runner.os }}-${{ hashFiles('scripts/fetch-test-fonts.mjs', 'public/*.json') }}
+      - if: steps.fonts.outputs.cache-hit != 'true'
+        run: pnpm test:fonts
+      - name: Screenshot goldens (macOS fonts)
+        run: pnpm exec playwright test --project=goldens-apple ${{ inputs.update_snapshots && '--update-snapshots' || '' }}
+      - name: Where screenshots differ (on failure)
+        if: failure()
+        run: node scripts/summarize-screenshot-diffs.mjs test-results
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-macos
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+      - name: Push regenerated goldens to a branch
+        if: inputs.update_snapshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          branch="goldens/run-${{ github.run_id }}-macos"
+          git switch -c "$branch"
+          git add e2e/goldens/__goldens__
+          if git diff --cached --quiet; then echo "Goldens unchanged; nothing to push."; exit 0; fi
+          git commit -m "test(goldens): regenerate macOS screenshot goldens (run ${{ github.run_id }} on ${{ github.ref_name }})"
+          git push origin "$branch"
+
   # Publish to GitHub Pages (the gh-pages branch, as `pnpm run deploy` does)
   # after every push to main whose checks and browser tests all pass.
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [check, e2e]
+    needs: [check, e2e, goldens-apple]
     runs-on: ubuntu-latest
     permissions:
       contents: write
