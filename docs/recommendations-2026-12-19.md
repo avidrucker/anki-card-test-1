@@ -96,7 +96,7 @@ checking, sample data. Gaps:
 | 4 | Prefix localStorage keys with the app name (migrating existing saved work); decide how far to restrict scripts in imported designs | Done (#6): prefixed keys with migration; scripts dialog (load with / without scripts) |
 | 5 | Split `App.jsx` into components with a shared tab list; generate the design catalog from `public/`; add small ports (catalog, formatter, file import/export, clipboard) so those flows can be unit-tested | Done (#8) |
 | 6 | One module for the design file format, with a version number | Done (#9): `src/domain/designFormat.js`, formatVersion 1 |
-| 7 | Later: model note types the way Anki does, and add export to Anki | |
+| 7 | Later: model note types the way Anki does, and add export to Anki | Started: export model and rules in docs/spec/anki-export.md |
 | 8 | Convert theme fonts to WOFF2 split by unicode range; check the Chalkduster licence | Unifont done (#7: 3.2 MB → 134 KB for the sample card). Chalkduster licence still to check |
 | 9 | Deploy to GitHub Pages from CI when `main` passes (today `pnpm run deploy` is run by hand) | Done (#10) |
 
