@@ -8,6 +8,7 @@ import {
   designerReducer, initialState, actions, editorText, toDesign, TAB,
 } from "./designer/designerState";
 import Modal from "./components/Modal";
+import { createDesignCatalog } from "./designer/catalog";
 import { findActiveContent, stripActiveContent, summarizeFindings } from "./designer/activeContent";
 import { loadSession, saveSession, chooseStartingDesign, migrateLegacySession } from "./designer/session";
 import { copyIcon, checkIcon, eyeIcon, eyeSlashIcon } from "./icons";
@@ -18,15 +19,16 @@ import { html } from "@codemirror/lang-html";
 import { monokai } from "@uiw/codemirror-theme-monokai";
 
 
-const BTN_STYLE = "bn mr1 f6 br3 w35 pv2 dib pointer bg-gray";
+const BTN_STYLE = "bn mr1 f6 br3 w35 pv2 dib pointer bg-mid-gray";
 const NARROW_BTN_STYLE =
-  "bn f6 reverse-dim br3 ph2 pv2 ml1 dib pointer bg-gray white";
+  "bn f6 reverse-dim br3 ph2 pv2 ml1 dib pointer bg-mid-gray white";
 const BTN_STYLE_GLASS =
   "ba b--gray bw1 br3 dib pa2 w2 h2 pointer transparent-btn";
 const BTN_STYLE_TOGGLE =
   "ba b--gray f6 bw1 br3 w2 dib pa2 pointer transparent-btn";
+const TAB_LABELS = { [TAB.FRONT]: "Front HTML", [TAB.BACK]: "Back HTML", [TAB.CSS]: "CSS" };
 const ACTIVE_BTN_STYLE = "fw6 white";
-const INACTIVE_BTN_STYLE = "light-gray reverse-dim";
+const INACTIVE_BTN_STYLE = "near-white reverse-dim";
 const CARD_STYLE = "ba b--black-50";
 
 const availableDesigns = [
@@ -69,6 +71,8 @@ async function fetchJson(url) {
   return res.json();
 }
 
+const catalog = createDesignCatalog(availableDesigns, fetchJson);
+
 // Prettier (~110 KB gzipped) is only needed when an editor loses focus, so it
 // is downloaded then rather than with the app.
 async function formatSource(text, tab) {
@@ -106,13 +110,20 @@ function App() {
   const loadCatalogDesign = useCallback(async (filename) => {
     const request = ++designRequest.current;
     try {
-      const data = await fetchJson(filename);
+      const data = await catalog.load(filename);
       if (request !== designRequest.current) return;
       dispatch(actions.designLoaded(toDesign(data, formatDesignName(filename))));
     } catch (err) {
       console.error("Failed to load design:", err);
     }
   }, []);
+
+  // Once the first design is up, fetch the other built-in designs in the
+  // background so switching to one does not wait for the network.
+  const hasDesign = design !== null;
+  useEffect(() => {
+    if (hasDesign) catalog.prefetchAll();
+  }, [hasDesign]);
 
   // Restore the previous session (or load the default design) once on start.
   useEffect(() => {
@@ -229,7 +240,11 @@ function App() {
   }, []);
 
   const editorExtensions = useMemo(
-    () => [activeTab === "cardCss" ? less() : html(), EditorView.lineWrapping],
+    () => [
+      activeTab === "cardCss" ? less() : html(),
+      EditorView.lineWrapping,
+      EditorView.contentAttributes.of({ "aria-label": `${TAB_LABELS[activeTab]} editor` }),
+    ],
     [activeTab]
   );
 
@@ -333,6 +348,7 @@ function App() {
           {/* Dropdown for selecting a design */}
           <select
             className="ph2 pv2 ml-auto-m dib bg-dark-gray white"
+            aria-label="Design"
             onChange={handleDesignChange}
             value={design?.name ?? ""}
           >
@@ -474,7 +490,11 @@ function App() {
           <div
             className={`card-container flex-auto flex flex-column ${CARD_STYLE}`}
           >
-            <CardPreview css={design?.cardCss ?? ""} html={previewHtml} />
+            <CardPreview
+              css={design?.cardCss ?? ""}
+              html={previewHtml}
+              displayKey={`${state.loadId}|${cardIndex}|${viewSide}`}
+            />
           </div>
         </div>
       </div>

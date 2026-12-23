@@ -1,3 +1,4 @@
+import { SAMPLE_MEDIA_CSS } from "../domain/sampleNote";
 // The HTML document that runs inside the sandboxed preview <iframe>.
 //
 // Card CSS and HTML are rendered in their own document, so theme CSS cannot
@@ -9,6 +10,8 @@
 export const MESSAGE = {
   READY: "card-preview:ready",
   RENDER: "card-preview:render",
+  /** The frame has shown a render and finished loading its stylesheets, fonts and images. */
+  SETTLED: "card-preview:settled",
 };
 
 // Styles the themes were designed against: until now the card was a <div>
@@ -48,11 +51,30 @@ function frameScript() {
     if (event.source !== window.parent) return;
     const data = event.data || {};
     if (data.type !== "__RENDER__") return;
-    // Imports live in their own <style>: rewriting it re-fetches them.
-    if (imports.textContent !== data.imports) imports.textContent = data.imports;
+    // Imports live in their own <style>: rewriting it re-fetches them. A
+    // <style> fires "load" once its @imported stylesheets have loaded.
+    let importsLoaded = Promise.resolve();
+    if (imports.textContent !== data.imports) {
+      importsLoaded = new Promise((resolve) => {
+        imports.addEventListener("load", resolve, { once: true });
+        imports.addEventListener("error", resolve, { once: true });
+      });
+      imports.textContent = data.imports;
+      if (!/@import/.test(data.imports)) importsLoaded = Promise.resolve();
+    }
     if (style.textContent !== data.css) style.textContent = data.css;
     if (root.innerHTML !== data.html) root.innerHTML = data.html;
     document.documentElement.dataset.renderId = String(data.renderId);
+    if (!data.reportSettled) return;
+    importsLoaded
+      .then(() => {
+        void document.body.offsetHeight; // lay out, so the fonts the text needs start loading
+        return Promise.all([
+          document.fonts.ready,
+          ...[...root.querySelectorAll("img")].map((img) => (img.complete ? null : img.decode().catch(() => {}))),
+        ]);
+      })
+      .then(() => window.parent.postMessage({ type: "__SETTLED__", renderId: data.renderId }, window.origin));
   });
   window.parent.postMessage({ type: "__READY__" }, window.origin);
 }
@@ -60,19 +82,18 @@ function frameScript() {
 /**
  * @param {object} opts
  * @param {string} opts.baseHref  absolute URL relative asset paths resolve against
- * @param {string} opts.tachyonsHref  URL of the bundled Tachyons stylesheet
  */
-export function buildFrameDocument({ baseHref, tachyonsHref }) {
+export function buildFrameDocument({ baseHref }) {
   const script = `(${frameScript.toString()})();`
     .replace("__RENDER__", MESSAGE.RENDER)
-    .replace("__READY__", MESSAGE.READY);
+    .replace("__READY__", MESSAGE.READY)
+    .replace("__SETTLED__", MESSAGE.SETTLED);
   return `<!DOCTYPE html>
 <html>
 <head>
 <meta charset="utf-8">
 <base href="${baseHref}">
-<link rel="stylesheet" href="${tachyonsHref}">
-<style>${INHERITED_APP_CSS}${CARD_LAYOUT_CSS}</style>
+<style>${INHERITED_APP_CSS}${CARD_LAYOUT_CSS}${SAMPLE_MEDIA_CSS}</style>
 <style id="card-css-imports"></style>
 <style id="card-css"></style>
 </head>

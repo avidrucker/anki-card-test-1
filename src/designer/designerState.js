@@ -23,6 +23,8 @@ export const initialState = {
    * re-render can never push an older text back into it.
    */
   editor: { version: 0, text: "" },
+  /** Counts designs loaded; the preview treats a new value as a new design. */
+  loadId: 0,
 };
 
 export const actions = {
@@ -65,7 +67,7 @@ function editText(state, tab, text) {
 export function designerReducer(state, action) {
   switch (action.type) {
     case "designLoaded":
-      return reseed({ ...state, design: action.design, modified: action.modified });
+      return reseed({ ...state, design: action.design, modified: action.modified, loadId: state.loadId + 1 });
 
     case "uiRestored":
       return reseed({
