@@ -16,7 +16,8 @@ async function fetchJson(path) {
 
 async function main() {
   const [design, notes] = await Promise.all([
-    fetchJson(encodeURIComponent(params.get("design")) + ".json"),
+    // (scratch branch) allow a design in a subfolder: encode each path segment
+    fetchJson(params.get("design").split("/").map(encodeURIComponent).join("/") + ".json"),
     fetchJson("dummy_card_data.json"),
   ]);
   const note = notes[Object.keys(notes)[cardIndex]];

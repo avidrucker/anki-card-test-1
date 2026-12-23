@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- THROWAWAY (do not merge): compares ways of thickening Schoolbell in the
+     real Blackboard and Chalk card, at AnkiDroid phone size (412 px).
+     Open with `pnpm dev`, then /anki-card-test-1/scratch/schoolbell-thickness.html -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Schoolbell thickness comparison</title>
+<style>
+  body { margin: 0; padding: 16px; background: #111; color: #eee; font: 14px/1.4 system-ui, sans-serif; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p.note { margin: 0 0 16px; color: #aaa; max-width: 70em; }
+  .grid { display: flex; flex-wrap: wrap; gap: 20px; }
+  figure { margin: 0; }
+  figcaption { font-weight: 600; margin-bottom: 6px; max-width: 840px; }
+  figcaption small { font-weight: 400; color: #999; }
+  .pair { display: flex; gap: 8px; }
+  iframe, .pair img { width: 412px; height: 560px; border: 1px solid #444; background: #000; object-fit: cover; object-position: top; }
+  .ref figcaption { color: #ffd479; }
+</style>
+</head>
+<body>
+<h1>Schoolbell: ways to make it thicker</h1>
+<p class="note">Each pair is the real Blackboard and Chalk card (card 1, front and back) in AnkiDroid's page layout,
+with Chalkduster removed from the font list so the Schoolbell fallback is what you see. The first pair is a screenshot of
+real Chalkduster from CI's macOS runner, for reference. Only the modified font files and synthesized bold leave
+Chalkduster itself untouched on Apple devices; the CSS effects (outline, shadow, SVG filter) would also apply to Chalkduster.</p>
+<div class="grid" id="grid">
+  <figure class="ref">
+    <figcaption>Reference: real Chalkduster (macOS, screenshot) <small>what Apple users see</small></figcaption>
+    <div class="pair"><img src="chalkduster-macos-front.png" alt="Chalkduster front"><img src="chalkduster-macos-back.png" alt="Chalkduster back"></div>
+  </figure>
+</div>
+<script type="module">
+  const variants = await (await fetch("variants.json")).json();
+  const grid = document.getElementById("grid");
+  for (const { slug, label } of variants) {
+    const fig = document.createElement("figure");
+    fig.innerHTML = `<figcaption>${label} <small>${slug}</small></figcaption><div class="pair"></div>`;
+    for (const side of ["front", "back"]) {
+      const f = document.createElement("iframe");
+      f.loading = "lazy";
+      f.title = `${label}, ${side}`;
+      f.src = `../e2e/harness/card.html?design=${encodeURIComponent(`scratch/bc-${slug}`)}&card=1&side=${side}&env=ankidroid`;
+      fig.querySelector(".pair").append(f);
+    }
+    grid.append(fig);
+  }
+</script>
+</body>
+</html>
