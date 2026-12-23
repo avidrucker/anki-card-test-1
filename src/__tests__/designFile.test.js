@@ -11,9 +11,9 @@ describe("design files", () => {
     expect(readDesignFile(text)).toEqual({ design, findings: [] });
   });
 
-  it("writes the format earlier versions read (designName key)", () => {
+  it("writes the current format version", () => {
     expect(JSON.parse(writeDesignFile(design).text)).toEqual({
-      frontHtml: design.frontHtml, backHtml: design.backHtml, cardCss: design.cardCss, designName: "Mine",
+      formatVersion: 1, designName: "Mine", frontHtml: design.frontHtml, backHtml: design.backHtml, cardCss: design.cardCss,
     });
   });
 
@@ -27,6 +27,10 @@ describe("design files", () => {
   });
 
   it("fills in missing parts of an older or partial file", () => {
-    expect(readDesignFile("{}").design).toEqual({ name: "Untitled", frontHtml: "", backHtml: "", cardCss: "" });
+    expect(readDesignFile('{"cardCss":""}').design).toEqual({ name: "Untitled", frontHtml: "", backHtml: "", cardCss: "" });
+  });
+
+  it("rejects JSON that is not a design", () => {
+    expect(() => readDesignFile('{"hello":"world"}')).toThrow(/not a card design/);
   });
 });

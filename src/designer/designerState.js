@@ -46,16 +46,6 @@ const DESIGN_FIELDS = [TAB.FRONT, TAB.BACK, TAB.CSS];
 const isTab = (t) => DESIGN_FIELDS.includes(t);
 const isSide = (s) => s === SIDE.FRONT || s === SIDE.BACK;
 
-/** Normalise a design from any source (catalog JSON, imported file, storage). */
-export function toDesign(data, name) {
-  return {
-    name: name || data?.designName || "Untitled",
-    frontHtml: data?.frontHtml || "",
-    backHtml: data?.backHtml || "",
-    cardCss: data?.cardCss || "",
-  };
-}
-
 /** Point the editor at the current text (an app-driven change). */
 const reseed = (state) => ({ ...state, editor: { version: state.editor.version + 1, text: editorText(state) } });
 

@@ -3,7 +3,8 @@ import "./App.css";
 import { formatDesignName, nextCardIndex, prevCardIndex } from "./cardUtils";
 import { renderCard } from "./domain/template";
 import { noteToFields, typeAnswerInput } from "./domain/sampleNote";
-import { designerReducer, initialState, actions, editorText, toDesign, TAB } from "./designer/designerState";
+import { designerReducer, initialState, actions, editorText, TAB } from "./designer/designerState";
+import { parseDesign, DesignFormatError } from "./domain/designFormat";
 import { createDesignCatalog } from "./designer/catalog";
 import { designFiles, DEFAULT_DESIGN_FILE, findDesignFile } from "./designer/builtInDesigns";
 import { stripActiveContent } from "./designer/activeContent";
@@ -39,7 +40,7 @@ function App() {
     try {
       const data = await catalog.load(filename);
       if (request !== designRequest.current) return;
-      dispatch(actions.designLoaded(toDesign(data, formatDesignName(filename))));
+      dispatch(actions.designLoaded(parseDesign(data, { name: formatDesignName(filename) })));
     } catch (err) {
       console.error("Failed to load design:", err);
     }
@@ -124,8 +125,8 @@ function App() {
     try {
       read = readDesignFile(text);
     } catch (error) {
-      console.error("Error parsing JSON:", error);
-      alert("Invalid JSON file");
+      console.error("Could not import design:", error);
+      alert(error instanceof DesignFormatError ? error.message : "This file is not valid JSON.");
       return;
     }
     if (read.findings.length) setPendingImport(read);

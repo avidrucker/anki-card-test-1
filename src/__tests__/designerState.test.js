@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  designerReducer as reduce, initialState, actions, TAB, SIDE, editorText, toDesign,
+  designerReducer as reduce, initialState, actions, TAB, SIDE, editorText,
 } from "../designer/designerState";
 
 const design = { name: "Index Card", frontHtml: "<p>f</p>", backHtml: "<p>b</p>", cardCss: ".a{}" };
@@ -134,10 +134,3 @@ describe("designerReducer — editor document (no stale text pushed while typing
   });
 });
 
-describe("toDesign", () => {
-  it("fills missing fields and names", () => {
-    expect(toDesign({}, undefined)).toEqual({ name: "Untitled", frontHtml: "", backHtml: "", cardCss: "" });
-    expect(toDesign({ designName: "From File" }).name).toBe("From File");
-    expect(toDesign({ designName: "From File" }, "Explicit").name).toBe("Explicit");
-  });
-});

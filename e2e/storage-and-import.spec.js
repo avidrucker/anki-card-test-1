@@ -118,3 +118,22 @@ test.describe('Export', () => {
     expect(exported.cardCss).toBe(saved);
   });
 });
+
+test.describe('Importing files that are not designs', () => {
+  for (const [label, content, message] of [
+    ['not JSON', 'this is not json', 'This file is not valid JSON.'],
+    ['JSON but not a design', '{"hello":"world"}', 'This file is not a card design (it has no frontHtml, backHtml or cardCss).'],
+    ['from a newer version', '{"formatVersion":99,"designName":"Future","frontHtml":""}', /saved by a newer version of the designer \(format 99/],
+  ]) {
+    test(`${label}: says why, and keeps the current design`, async ({ page }) => {
+      await gotoFresh(page);
+      const before = await designName(page).textContent();
+      const alertText = new Promise((resolve) => page.once('dialog', async (d) => { resolve(d.message()); await d.dismiss(); }));
+      const chooser = page.waitForEvent('filechooser');
+      await page.getByTitle('Load Design').click();
+      await (await chooser).setFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(content) });
+      expect(await alertText).toMatch(message);
+      await expect(designName(page)).toHaveText(before);
+    });
+  }
+});
