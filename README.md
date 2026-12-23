@@ -102,6 +102,12 @@ and still import. A file from a newer version of the designer is refused with
 a message rather than loaded wrongly. To add a built-in design, add its file to
 `public/`; the design list is generated from that folder.
 
+## Deployment
+
+Every push to `main` whose checks and browser tests pass is published to
+GitHub Pages by CI (the `deploy` job pushes `build/` to the `gh-pages`
+branch). `pnpm run deploy` still does the same by hand.
+
 ## Usage
 
 1. Open the Anki Card Designer in your browser.

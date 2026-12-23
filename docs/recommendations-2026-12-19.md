@@ -91,16 +91,16 @@ checking, sample data. Gaps:
 | # | Step | Status |
 |---|---|---|
 | 1 | Merge PR #3; run CI with `update_snapshots`; review and merge the goldens branch it pushes | Done: #3 merged; goldens from CI run 50453017600 matched all 116 images in a fresh CI run and were merged (#4) |
-| 2 | Memoize the CodeMirror extensions; keep `@import` rules in their own `<style>` that changes only when the imports change. Each with a red/green test | Done (`perf-editor-preview` branch): 10 → 0 reconfigurations per 10 keystrokes; fonts stay loaded through CSS edits |
-| 3 | Load Prettier on first use; remove the duplicate Tachyons, the unused highlight.js CSS and dependencies (and `test.cjs`/`express`, if you no longer use it) | Done except Tachyons and `express`: Prettier now loads on first format (main JS 361 → 249 KB gzip); highlight.js removed. Tachyons de-duplication deferred — see note below |
-| 4 | Prefix localStorage keys with the app name (migrating existing saved work); decide how far to restrict scripts in imported designs | |
-| 5 | Split `App.jsx` into components with a shared tab list; generate the design catalog from `public/`; add small ports (catalog, formatter, file import/export, clipboard) so those flows can be unit-tested | |
-| 6 | One module for the design file format, with a version number | |
+| 2 | Memoize the CodeMirror extensions; keep `@import` rules in their own `<style>` that changes only when the imports change. Each with a red/green test | Done (#5) |
+| 3 | Load Prettier on first use; remove the duplicate Tachyons, the unused highlight.js CSS and dependencies (and `test.cjs`/`express`, if you no longer use it) | Done (#5 Prettier, highlight.js; #7 Tachyons loaded only where used). `express`/`test.cjs` kept pending a decision |
+| 4 | Prefix localStorage keys with the app name (migrating existing saved work); decide how far to restrict scripts in imported designs | Done (#6): prefixed keys with migration; scripts dialog (load with / without scripts) |
+| 5 | Split `App.jsx` into components with a shared tab list; generate the design catalog from `public/`; add small ports (catalog, formatter, file import/export, clipboard) so those flows can be unit-tested | Done (#8) |
+| 6 | One module for the design file format, with a version number | Done (#9): `src/domain/designFormat.js`, formatVersion 1 |
 | 7 | Later: model note types the way Anki does, and add export to Anki | |
-| 8 | Convert theme fonts to WOFF2 split by unicode range; check the Chalkduster licence | |
-| 9 | Deploy to GitHub Pages from CI when `main` passes (today `npm run deploy` is run by hand) | |
+| 8 | Convert theme fonts to WOFF2 split by unicode range; check the Chalkduster licence | Unifont done (#7: 3.2 MB → 134 KB for the sample card). Chalkduster licence still to check |
+| 9 | Deploy to GitHub Pages from CI when `main` passes (today `pnpm run deploy` is run by hand) | Done (#10) |
 
-### Note on step 3: Tachyons is loaded twice, and that stays for now
+### Note on step 3: Tachyons (resolved in #7)
 
 The app bundles Tachyons into its own stylesheet *after* its other CSS (`main.jsx`
 imports it last), so where Tachyons and the app's CSS conflict, Tachyons
@@ -120,7 +120,7 @@ Checked 2026-12-19:
    `.wrap .pic img { max-height: none }` gives `max-height: none` unlayered
    (control) and `90%` inside `@layer theme { … }` (prove). Putting a theme's
    rules in a layer makes the fights with Anki's defaults worse, not better.
-2. **Not supported by AnkiMobile's oldest iOS.** `npm run check:anki`'s checker
+2. **Not supported by AnkiMobile's oldest iOS.** `pnpm check:anki`'s checker
    reports `css-cascade-layers` missing on `ios_saf 15.2-15.3` (AnkiMobile
    supports iOS 15.2+; Safari added layers in 15.4) for any `@layer` block or
    `@import … layer(…)`, and nothing for the same CSS without layers. Those
@@ -135,3 +135,17 @@ Rule to follow for card CSS: don't use `@layer` while AnkiMobile supports
 iOS 15.2–15.3, and even then keep the theme's own rules unlayered so they can
 still beat Anki's defaults. For low-specificity defaults inside a theme,
 `:where(…)` (Safari 14+) does the job without layers.
+
+## Lighthouse (2026-12-19, production build, after #7)
+
+| | before | after |
+|---|---|---|
+| Performance (mobile / desktop) | 93 / 100 | 93 / 100 |
+| Accessibility | 89 | 96 |
+| Best practices | 96 | 96 |
+| SEO | 90 | 100 |
+
+The test environment blocks jsDelivr and Google Fonts, so these scores never
+included the 3.2 MB font that the font split removed. Remaining findings:
+the Monokai editor theme's pink (3.9:1 contrast), ~98 KB of unused
+JavaScript at start (mostly CodeMirror), mobile LCP 2.9 s on simulated slow 4G.
