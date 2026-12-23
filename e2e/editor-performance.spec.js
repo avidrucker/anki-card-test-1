@@ -76,6 +76,12 @@ test.describe('Editor and preview work per keystroke', () => {
   });
 
   test('control: editing an @import does reload the imported stylesheet', async ({ page }) => {
+    // Slow the stylesheet, as on a real network: served locally with no delay,
+    // the reload could finish before the next frame and hide the gap.
+    await page.route(/fonts\.googleapis\.com/, async (route) => {
+      await new Promise((r) => setTimeout(r, 300));
+      await route.fallback();
+    });
     await switchDesign(page, 'Halftone Comics');
     await page.getByRole('tab', { name: 'CSS' }).click();
     const samples = await watchBangers(page);
