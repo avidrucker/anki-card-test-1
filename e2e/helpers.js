@@ -1,12 +1,16 @@
 import { expect } from '@playwright/test';
 import { settleAndFreeze } from './support/stability.js';
 
-/** Open the app with empty localStorage and wait until the first design is loaded. */
+/**
+ * Open the app with empty localStorage and wait until the first design is
+ * loaded and the editor (loaded on demand) is showing it.
+ */
 export async function gotoFresh(page) {
   await page.addInitScript(() => localStorage.clear());
   await page.goto('/');
   await expect(designName(page)).not.toHaveText('');
   await expect(page.getByRole('tab', { selected: true }).first()).toBeVisible();
+  await expect(editor(page)).toBeVisible();
 }
 
 export const designName = (page) => page.getByTitle('Click here to name your design');
