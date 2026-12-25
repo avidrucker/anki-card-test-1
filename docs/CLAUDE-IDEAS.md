@@ -22,6 +22,7 @@ Measured on `main` at `de5aec6`, 2026-12-25.
 | [CL-8](#cl-8-also-move-srciconsjsx) | Also move `src/icons.jsx` (corrects CL-6) | see status log |
 | [CL-9](#cl-9-decide-how-the-renderer-comparison-treats-filters-we-dont-implement) | Decide how the renderer comparison treats filters we don't implement (adds to CL-3) | see status log |
 | [CL-10](#cl-10-watch-the-parallel-responsive-audit-for-flakes) | Watch the parallel responsive audit for flakes (adds to CL-2) | see status log |
+| [CL-11](#cl-11-a-flaky-font-check-in-the-design-switch-test) | A flaky font check in the design-switch test | see status log |
 
 ## CL-1. Load the editor after the preview
 
@@ -189,9 +190,31 @@ table.
 - **Done when:** about ten runs without a flake, or the workers change is
   made.
 
+## CL-11. A flaky font check in the design-switch test
+
+- **Measured:** `e2e/design-switch.spec.js`, "shows the new design only once
+  its fonts have loaded, never blank", failed once in CI on PR 19
+  (commit `b6c3bd2`): 50 frames showed the new design in a fallback font.
+  The same test passed 10/10 locally on that branch and 2/2 in CI since.
+  One failure doesn't show whether this is a real race in the app (the
+  preview showing a design before its fonts load) or a timing problem in
+  the test.
+- **Proposal:** collect more runs, for example the test repeated about 50
+  times in CI's container (`--repeat-each`). If it fails again, save the
+  trace and find which frames used the fallback font and when the font
+  finished loading.
+- **Tests:** the test itself is the evidence. If the cause is the app, the
+  fix must turn a reproducible failure (forced, for example, by slowing the
+  font response) from red to green.
+- **Done when:** the cause is known, or about 50 repeated runs pass.
+
 ## Status log
 
 - 2026-12-25: CL-1 and CL-7: fix pushed to #19 (red `3c4fef8`, then green);
   #19 not merged yet.
 - 2026-12-25: CL-2 and CL-10: #20 green twice; not merged yet.
 - 2026-12-25: CL-8, CL-9: proposed.
+- 2026-12-25: CL-2: #20 merged (`09954af`). CL-10 watching starts.
+- 2026-12-25: CL-7: Retry changed to reload the page (`d54158f`) after CI's
+  Chromium failed the Retry test; PR 19 green twice in CI since.
+- 2026-12-25: CL-11: proposed.
