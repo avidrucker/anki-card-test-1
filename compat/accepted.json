@@ -1,5 +1,5 @@
 {
-  "_comment": "Known gaps the check reports but does not fail on. Each entry: theme, feature, target, reason. Entries marked REVIEW were recorded when the check was added (2026-12-17) and still need a decision: fix the theme, or replace the reason with why the gap is acceptable.",
+  "_comment": "Known gaps the check reports but does not fail on. Each entry: theme, feature, target, reason. Entries marked REVIEW were recorded when the check was added (2026-12-17) and still need a decision: fix the theme, or replace the reason with why the gap is acceptable. The device checks that decide them are items A4–A6 in compat/VERIFY_IN_ANKI.md.",
   "accepted": [
     {
       "theme": "*",

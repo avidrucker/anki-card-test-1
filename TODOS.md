@@ -168,12 +168,12 @@
 - ~~modify React to inject the global CSS styles dynamically into the head of the CSS editor pane, so they don't have to be written into the JSON of each design, but can still be easily copied or exported out to Anki~~
 - [x] implement 'auto-switching' between preview when the editor is switched to 'Front HTML' or 'Back HTML' editor panes but not when switching to 'CSS' editor pane
 - [o] **modify the non-Google font imports to be served from a CDN rather than locally from the app itself so that themes can be more easily transferred with correct font display**
-- [ ] **include instructions for how to host fonts and images locally in Anki to reduce on web calls, leave both local first and CDN second as options within the CSS w/ local first commented out for the web app version to confirm correct importing behavior**
+- [ ] **include instructions for how to host fonts and images locally in Anki to reduce on web calls, leave both local first and CDN second as options within the CSS w/ local first commented out for the web app version to confirm correct importing behavior** (to confirm in Anki: compat/VERIFY_IN_ANKI.md A8)
 - [ ] **write up instructions document for how to transfer designs from the web app to Anki, post to GitHub repo**
 - [ ] **add link to export to Anki instructions within web app**
 - [o] **add text input field to all designs for text answer field on Anki cards**
 - [o] **add sample hint field to all designs for hint field on Anki cards**
-- [ ] implement local first, remote second strategy for sourcing of fonts, images, and CSS style sheets (Tachyons ~~and custom global styles CSS~~) for Anki export
+- [ ] implement local first, remote second strategy for sourcing of fonts, images, and CSS style sheets (Tachyons ~~and custom global styles CSS~~) for Anki export (to confirm in Anki: compat/VERIFY_IN_ANKI.md A8)
 - ~~host CDN of global styles for all designs~~ (not necessary, can be included in the JSON of the design, and preferrably we will make less/no API calls to CDNs)
 - [o]] implement CD styled play button transfer to Anki for Anki audio fields
   - [x] 8 bit
@@ -204,7 +204,7 @@
 - [o] **remove global card styles from index.css, instead ~~locate any card styles in the JSON of the card designs themselves~~ inject the styles into the tail of the CSS editor pane when loading from JSON**
 - [x] figure out how to add custom placeholder text to text input field in Anki
 - [x] figure out how to override default play button styling and SVG icon in Anki
-- [ ] **implement offline first strategy so that the app can be used offline (because Anki needs to be able to be used offline as well)**
+- [ ] **implement offline first strategy so that the app can be used offline (because Anki needs to be able to be used offline as well)** (to confirm in Anki: compat/VERIFY_IN_ANKI.md A9)
 - [ ] implement service worker for offline first strategy
 - [x] implement replacement of {{type:/S+}} field with HTML input element in the front HTML markdown
 - [ ] ~~inject img tag into the editor pane for the front HTML when loading from JSON~~

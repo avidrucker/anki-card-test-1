@@ -61,9 +61,16 @@ Probe runs:
   all supported except `backround-color: blue`, a typo in Ink on Ricepaper.
 - Chromium 112 and 103 (older Anki releases): also `scrollbar-width` (needs
   Chrome 121) and `text-wrap: balance` (needs Chrome 114).
-- Not yet run on AnkiDroid or AnkiMobile devices.
+- Not yet run in Anki itself or on AnkiDroid or AnkiMobile devices: items
+  A1–A3 in [VERIFY_IN_ANKI.md](VERIFY_IN_ANKI.md).
 
 Check findings, all on AnkiMobile, listed in `accepted.json` marked REVIEW:
 Code Rain's `mix-blend-mode: color` (unsupported in Safari),
 `background-attachment: fixed` in two poster themes (no effect on iOS),
-`scrollbar-width` in 9 themes (iOS 26.2+).
+`scrollbar-width` in 9 themes (iOS 26.2+). Each needs a check on a device:
+items A4–A6 in [VERIFY_IN_ANKI.md](VERIFY_IN_ANKI.md).
+
+## What only a real Anki can confirm
+
+[VERIFY_IN_ANKI.md](VERIFY_IN_ANKI.md) lists every claim about Anki that this
+repo's tests can't check, with how to check each one and its result.
