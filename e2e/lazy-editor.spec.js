@@ -58,7 +58,8 @@ test('if the editor fails to load, the rest of the app keeps working and Retry l
   await expect(failure).toContainText("The editor couldn't load");
   await expect(page.locator('.cm-content')).toHaveCount(0);
 
-  // Control: once the file can load, Retry brings the editor up with the design's code.
+  // Control: once the file can load, Retry (a page reload) brings the
+  // editor up with the design's code.
   failEditor = false;
   await failure.getByRole('button', { name: 'Retry' }).click();
   await expect(editor(page)).toBeVisible();
