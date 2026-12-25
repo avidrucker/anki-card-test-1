@@ -44,3 +44,46 @@ Fields: **Status** (open / closed), **Raised** (date and where), **Affects**,
   URL) and the licence file name to match. The rename is safe even if A8
   turns out differently: Check Media keeps `_` files either way.
 - **Outcome:** —
+
+## C2. Anki may delete 13 media files that designs use only from CSS
+
+- **Status:** open
+- **Raised:** 2026-12-25, in the review of #11 (finding N3).
+- **Affects:** 10 built-in designs on `main` at `de5aec6`. Each loads files
+  from the collection's media folder through `url(...)` in its CSS (first,
+  with a jsDelivr URL as fallback for most). None of the 13 files' names
+  starts with `_`:
+
+  | Design | Files |
+  |---|---|
+  | Beach Night Poster | `beach_night.png` |
+  | Blackboard and Chalk | `Chalkduster.woff`, `bg_blackboard_l_opt.jpg` |
+  | Blueprint Theme | `sketch_lines.jpg` |
+  | Classic Apple | `ChicagoFLF.ttf`, `Swatch.svg`, `macmouse.png`, `macmouse_pointer.png` |
+  | Da Vinci Sketch | `bg_parchment_l_opt.jpg`, `sketch_lines.jpg` |
+  | Game Menu UI | `pointer.svg` |
+  | Index Card | `sketch_lines.jpg` |
+  | Ink on Ricepaper | `rice-paper-2.png` |
+  | Starry Night Poster | `bg_starry_night.jpg` |
+  | Stormy Night Poster | `cloudy_sky.jpg` |
+
+  (`Chalkduster.woff` is removed by #11.)
+- **Concern:** the same mechanism as C1, for these files. Check Media lists
+  a media file as unused unless a note field refers to it or its name
+  starts with `_`. Note type CSS is not read. A user who deletes unused
+  media loses these files. The designs then work only online, through
+  their jsDelivr fallbacks (where they have one), or lose those fonts and
+  images.
+- **Evidence so far:**
+  - The list above: a scan of each design's `cardCss`, `frontHtml` and
+    `backHtml` for `url(...)` values that aren't `http(s):`, `data:`, `#` or
+    `/` URLs.
+  - The mechanism: Anki's source, as cited in C1 (`rslib/src/media/check.rs`
+    at `fd8bcb4`).
+  - Not checked: whether every design has a working jsDelivr fallback for
+    every file, and how each design looks without them. Not seen in a real
+    Anki.
+- **Settles it:** the research ticket for testing and evidencing this
+  (filed with this item), and its checks in a real Anki.
+- **Blocks:** nothing yet.
+- **Outcome:** —
