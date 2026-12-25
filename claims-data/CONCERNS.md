@@ -21,21 +21,26 @@ Fields: **Status** (open / closed), **Raised** (date and where), **Affects**,
 - **Affects:** #11. Blackboard and Chalk's `@font-face` loads
   `url(SchoolbellChalk.woff2)` from the collection's media folder first, and
   jsDelivr second.
-- **Concern:** Anki's **Tools → Check Media** reports files that no note
-  field refers to as unused, and offers to delete them. A font that only a
-  note type's CSS uses is in no field. Anki's convention is that a media file
-  whose name starts with `_` is kept even when unused. If that is how it
-  works, a user who runs Check Media loses `SchoolbellChalk.woff2`. The card
-  then falls back to jsDelivr, so it works only online.
-- **Evidence so far:** none from this repo. The `_` convention is from
-  general Anki knowledge; it has not been checked against Anki's source or
-  a real Anki.
-- **Settles it:** item A8, point 2, in `compat/VERIFY_IN_ANKI.md`. A faster
-  route that settles the source half: read how Check Media decides a file is
-  unused in Anki's source (`rslib/src/media/check.rs`, pinned commit
-  `fd8bcb4`). Then run A8 to confirm it in Anki.
-- **Blocks:** proposed to block merging #11 until settled. Alternative:
-  rename the file to `_SchoolbellChalk.woff2` in #11 now. That is safe
-  whichever way the check goes, but it changes the jsDelivr URL and the
-  `@font-face` in the design.
+- **Concern:** Anki's **Tools → Check Media** lists media files that no
+  note uses as unused, and offers to delete them. A font that only a note
+  type's CSS uses counts as unused unless its name starts with `_`. So a
+  user who runs Check Media and deletes unused files loses
+  `SchoolbellChalk.woff2`. The card then falls back to jsDelivr, so it
+  works only online.
+- **Evidence so far:** Anki's source (ankitects/anki at `fd8bcb4`),
+  `rslib/src/media/check.rs`:
+  - `check_media_references` collects references only from each note's
+    fields (`fix_and_extract_media_refs`) and from LaTeX in them. It never
+    reads note type CSS or templates.
+  - `UnusedAndMissingFiles::new` lists a file as unused when
+    `!file.starts_with('_') && !references.contains_key(&file)` (line 580).
+
+  Not yet seen in a real Anki: item A8, point 2, in
+  [compat/VERIFY_IN_ANKI.md](../compat/VERIFY_IN_ANKI.md).
+- **Settles it:** source half settled (above). A8 point 2 confirms it in Anki.
+- **Blocks:** proposed: blocks merging #11 until the font is renamed.
+- **Fix proposed:** rename the file to `_SchoolbellChalk.woff2` in #11, and
+  update the `@font-face` (`url(_SchoolbellChalk.woff2)` and the jsDelivr
+  URL) and the licence file name to match. The rename is safe even if A8
+  turns out differently: Check Media keeps `_` files either way.
 - **Outcome:** —
