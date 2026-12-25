@@ -12,8 +12,8 @@ Measured on `main` at `de5aec6`, 2026-12-25.
 
 | ID | Idea | Status |
 |---|---|---|
-| [CL-1](#cl-1-load-the-editor-after-the-preview) | Load the editor after the preview | in progress |
-| [CL-2](#cl-2-run-the-responsive-audit-in-parallel-ci-jobs) | Run the responsive audit in parallel CI jobs | in progress |
+| [CL-1](#cl-1-load-the-editor-after-the-preview) | Load the editor after the preview | in progress: #19 |
+| [CL-2](#cl-2-run-the-responsive-audit-in-parallel-ci-jobs) | Run the responsive audit in parallel CI jobs | in progress: #20 |
 | [CL-3](#cl-3-compare-our-card-renderer-with-ankis) | Compare our card renderer with Anki's | proposed |
 | [CL-4](#cl-4-run-mutation-testing-once-on-the-pure-modules) | Run mutation testing once on the pure modules | proposed |
 | [CL-5](#cl-5-a-module-that-turns-a-design-into-an-export) | A module that turns a design into an export | proposed |
