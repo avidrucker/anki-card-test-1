@@ -111,10 +111,10 @@ version, and the device and OS.
 - **Confirm:**
   1. A card loads `SchoolbellChalk.woff2` from the collection's media folder
      (`url(SchoolbellChalk.woff2)`) with the computer offline.
-  2. **Tools → Check Media** does not list the font as unused, nor delete it.
-     Fonts used only from CSS are not in any field. Anki's convention for such
-     files is a leading `_` (`_SchoolbellChalk.woff2`). Confirm whether that
-     is needed.
+  2. **Tools → Check Media** lists a font used only from CSS as unused
+     unless its name starts with `_`, and keeps it when it does. Anki's
+     source says so (concern C1 in
+     [claims-data/CONCERNS.md](../claims-data/CONCERNS.md)); confirm it in Anki.
   3. With no file in the media folder and the computer online, the jsDelivr
      URL is used instead.
 - **Why it matters:** #11's `@font-face` relies on all three. Point 2 is
