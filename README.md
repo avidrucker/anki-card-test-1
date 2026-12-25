@@ -34,7 +34,9 @@ To get started working with the Anki Card Designer on your local machine, follow
 
 - `pnpm check:anki` — checks theme CSS against the engines Anki uses on each
   platform. See [compat/README.md](compat/README.md), which also explains the
-  probe card for testing inside Anki itself.
+  probe card for testing inside Anki itself, and
+  [compat/VERIFY_IN_ANKI.md](compat/VERIFY_IN_ANKI.md), the list of what can only
+  be confirmed in a real Anki.
 
 CI (`.github/workflows/ci.yml`) runs all of these on every push and pull request.
 ## Design goldens
