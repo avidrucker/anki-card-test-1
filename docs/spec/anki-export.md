@@ -142,8 +142,9 @@ NFC, which changes no text a person sees.
 - **JSON Schema in sync:** the committed `anki-export.schema.json` equals what
   `scripts/generate-anki-export-schema.mjs` writes now.
 
-The port follows Anki's code; it has not been run against Anki itself. Tested
-against a real Anki: nothing yet, see open questions.
+The port follows Anki's code; it has not been run against Anki itself.
+Checking the "Anki does" column against a real Anki is item B1 in
+[compat/VERIFY_IN_ANKI.md](../../compat/VERIFY_IN_ANKI.md).
 
 ## JSON Schema
 
@@ -173,10 +174,12 @@ so.
    but needs somewhere to store it. Not decided.
 3. **Notes with no cards.** A note whose fields make every template's front
    blank produces no cards. Should the export reject it or leave it? Not
-   checked yet.
+   checked yet. (Item B2 in
+   [compat/VERIFY_IN_ANKI.md](../../compat/VERIFY_IN_ANKI.md).)
 4. **Exporting a note type with no notes** (sharing only a design): does Anki
    import the note type from such a package? Until a real import shows it
-   does, N1 requires a note.
+   does, N1 requires a note. (Item B3 in
+   [compat/VERIFY_IN_ANKI.md](../../compat/VERIFY_IN_ANKI.md).)
 5. **How a design becomes a note type**: its name, and how its field list is
    chosen (from the sample note, or from the names the templates use).
 6. **Tested against a real Anki.** A CI job that imports the written `.apkg`
