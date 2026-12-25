@@ -83,7 +83,7 @@ Fields: **Status** (open / closed), **Raised** (date and where), **Affects**,
   - Not checked: whether every design has a working jsDelivr fallback for
     every file, and how each design looks without them. Not seen in a real
     Anki.
-- **Settles it:** the research ticket for testing and evidencing this
-  (filed with this item), and its checks in a real Anki.
+- **Settles it:** research ticket #21 (testing and evidencing this), and
+  its checks in a real Anki.
 - **Blocks:** nothing yet.
 - **Outcome:** —
