@@ -87,3 +87,29 @@ Fields: **Status** (open / closed), **Raised** (date and where), **Affects**,
   its checks in a real Anki.
 - **Blocks:** nothing yet.
 - **Outcome:** —
+
+## C3. Anki may delete an image a design uses only from its templates
+
+- **Status:** open
+- **Raised:** 2026-12-25, while writing research ticket #21.
+- **Affects:** Glowing Blue Circuits on `main` at `de5aec6`. Both its front and
+  back templates draw their background with
+  `<img class="background-image" src="blue_circuits.jpg" />`, from the
+  collection's media folder. No note field refers to the file and its name
+  doesn't start with `_`.
+- **Concern:** the same Check Media mechanism as C1 and C2, reached through
+  a template instead of CSS. A user who deletes unused media loses
+  `blue_circuits.jpg`. Unlike most C2 files, an `<img src>` has no jsDelivr
+  fallback, so the background is then missing online too, not only offline.
+- **Evidence so far:**
+  - The reference: the design's `frontHtml` and `backHtml`.
+  - The mechanism: Anki's source, as cited in C1. Check Media collects
+    references from note fields only, so a template's `src` is not counted.
+  - Checked and excluded: Code Rain's back template mentions
+    `code_rain.jpg`, but only inside an HTML comment, and the file isn't in
+    `public/`, so it isn't a use.
+  - Not seen in a real Anki.
+- **Settles it:** research ticket #21 (question 3 lists every reference
+  route; question 1 tests templates as well as CSS).
+- **Blocks:** nothing yet.
+- **Outcome:** —
