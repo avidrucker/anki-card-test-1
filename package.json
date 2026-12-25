@@ -19,7 +19,8 @@
     "test:e2e": "playwright test --project=chromium",
     "goldens": "sh scripts/goldens-docker.sh",
     "goldens:update": "sh scripts/goldens-docker.sh --update-snapshots",
-    "test:responsive": "playwright test --project=responsive"
+    "test:responsive": "playwright test --project=responsive",
+    "spec:schema": "node scripts/generate-anki-export-schema.mjs"
   },
   "dependencies": {
     "@codemirror/lang-html": "^6.4.9",
@@ -30,7 +31,8 @@
     "prettier": "^3.3.2",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "tachyons": "^4.12.0"
+    "tachyons": "^4.12.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@fullhuman/postcss-purgecss": "^9.1.0",
@@ -45,6 +47,7 @@
     "eslint-plugin-react-hooks": "^4.6.0",
     "eslint-plugin-react-refresh": "^0.4.3",
     "express": "^4.19.2",
+    "fast-check": "^5.0.1",
     "gh-pages": "^6.1.1",
     "jsdom": "^31.3.0",
     "pngjs": "^7.0.0",

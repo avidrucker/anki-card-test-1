@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "formatVersion": {
+      "type": "number",
+      "const": 1
+    },
+    "deck": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "noteType": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "const": "standard",
+          "description": "NT2: only standard (not cloze) note types in format 1."
+        },
+        "fields": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "templates": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "front": {
+                "type": "string",
+                "description": "Front (question) template, Anki's qfmt."
+              },
+              "back": {
+                "type": "string",
+                "description": "Back (answer) template, Anki's afmt."
+              }
+            },
+            "required": [
+              "name",
+              "front",
+              "back"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "css": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "fields",
+        "templates",
+        "css"
+      ],
+      "additionalProperties": false
+    },
+    "notes": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "guid": {
+            "type": "string",
+            "minLength": 1,
+            "description": "N4: Anki's note ID across imports; unique in the export."
+          },
+          "fields": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "guid",
+          "fields",
+          "tags"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "formatVersion",
+    "deck",
+    "noteType",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "title": "Anki export",
+  "description": "Format 1 of the Anki Card Designer's export model (docs/spec/anki-export.md). This JSON Schema checks structure only (rules V1, S1, F1, T1, N1, NT2); the name, template and cross-value rules are checked by src/domain/ankiExport.js."
+}
