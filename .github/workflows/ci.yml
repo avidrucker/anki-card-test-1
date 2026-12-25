@@ -70,9 +70,6 @@ jobs:
       - name: Where screenshots differ (on failure)
         if: failure()
         run: node scripts/summarize-screenshot-diffs.mjs test-results
-      - name: Responsive layout audit (every design, phone to desktop)
-        if: ${{ !cancelled() }}
-        run: pnpm exec playwright test --project=responsive
       - name: Upload report
         if: always()
         uses: actions/upload-artifact@v4
@@ -102,11 +99,52 @@ jobs:
           git push origin "$branch"
           echo "Pushed $branch: open a pull request from it to review the images." >> "$GITHUB_STEP_SUMMARY"
 
+  # Layout audit of every design, phone to desktop: about 14 minutes in one
+  # job, so it runs as 4 parallel jobs, each with a quarter of the designs.
+  responsive:
+    runs-on: ubuntu-latest
+    needs: check
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    name: responsive (${{ matrix.shard }}/4)
+    container:
+      image: mcr.microsoft.com/playwright:v1.60.0-noble
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Cache test fonts
+        id: fonts
+        uses: actions/cache@v4
+        with:
+          path: e2e/.fonts
+          key: test-fonts-${{ hashFiles('scripts/fetch-test-fonts.mjs', 'public/*.json') }}
+      - if: steps.fonts.outputs.cache-hit != 'true'
+        run: pnpm test:fonts
+      - name: Responsive layout audit, shard ${{ matrix.shard }} of 4
+        run: pnpm exec playwright test --project=responsive --shard=${{ matrix.shard }}/4
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: responsive-report-${{ matrix.shard }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+
   # Publish to GitHub Pages (the gh-pages branch, as `pnpm run deploy` does)
   # after every push to main whose checks and browser tests all pass.
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [check, e2e]
+    needs: [check, e2e, responsive]
     runs-on: ubuntu-latest
     permissions:
       contents: write
