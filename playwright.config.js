@@ -29,8 +29,13 @@ export default defineConfig({
       snapshotPathTemplate: '{testDir}/goldens/__goldens__/{testFileName}/{arg}{ext}',
     },
     {
-      // Layout audit of every design at phone, tablet and desktop sizes (~10 min).
+      // Layout audit of every design at phone, tablet and desktop sizes
+      // (about 14 minutes in one CI job). One test per design, all in one
+      // file: fullyParallel lets --shard split those tests across CI jobs
+      // (without it, a shard gets whole files) and lets local runs use
+      // several workers.
       name: 'responsive',
+      fullyParallel: true,
       use: { browserName: 'chromium' },
       testMatch: /\.responsive\.spec\.js$/,
     },
