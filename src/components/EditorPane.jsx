@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { Component, lazy, Suspense, useState } from "react";
 import { TAB } from "../designer/designerState";
 import { checkIcon, copyIcon } from "../icons";
 import TabList from "./TabList";
@@ -14,7 +14,40 @@ const LABELS = Object.fromEntries(EDITOR_TABS.map((t) => [t.id, t.label]));
 // The editor's code is a separate file, requested when this pane first
 // renders. Until it arrives the pane shows its frame and an empty panel of
 // the same size, so nothing on the page moves.
-const CodeEditor = lazy(() => import("./CodeEditor"));
+// A new lazy component is made for each retry: React keeps a failed load's
+// error, so retrying the same one would fail again without a new request.
+const lazyEditor = () => lazy(() => import("./CodeEditor"));
+const firstEditor = lazyEditor();
+
+/**
+ * Catches a failed load of the editor's file (offline, or the file replaced
+ * by a deploy) so that only this panel fails, not the whole app, and offers
+ * to try again.
+ */
+class EditorLoadBoundary extends Component {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  retry = () => {
+    this.props.onRetry();
+    this.setState({ failed: false });
+  };
+
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <div role="alert" className="pa3 near-white">
+        <p className="mt0">The editor couldn&apos;t load. Check your connection, then try again.</p>
+        <button type="button" onClick={this.retry} className={BTN_STYLE_GLASS}>
+          Retry
+        </button>
+      </div>
+    );
+  }
+}
 
 /**
  * The code editor with its tabs and copy button.
@@ -25,6 +58,8 @@ const CodeEditor = lazy(() => import("./CodeEditor"));
  * }} props
  */
 export default function EditorPane({ activeTab, onTabChange, editor, onChange, onBlur, copied, onCopy, collapsed }) {
+  const [CodeEditor, setCodeEditor] = useState(() => firstEditor);
+
   return (
     <div className={`editor w-100 w-50-ns flex flex-column w-animate pr1 overflow-x-hidden${collapsed ? " w0-ns-strong" : ""}`}>
       <TabList className="tabs" label="Editor" tabs={EDITOR_TABS} selected={activeTab} onSelect={onTabChange} />
@@ -37,15 +72,17 @@ export default function EditorPane({ activeTab, onTabChange, editor, onChange, o
           <span className="relative shift-up-right">{copied ? checkIcon : copyIcon}</span>
         </button>
         <section className="w-100 ma0 relative bg-monokai h-100 overflow-y-scroll">
-          <Suspense fallback={<div className="h-100" aria-busy="true" />}>
-            <CodeEditor
-              language={activeTab === TAB.CSS ? "css" : "html"}
-              label={LABELS[activeTab]}
-              editor={editor}
-              onChange={onChange}
-              onBlur={onBlur}
-            />
-          </Suspense>
+          <EditorLoadBoundary onRetry={() => setCodeEditor(lazyEditor)}>
+            <Suspense fallback={<div className="h-100" role="status" aria-label="Loading editor" aria-busy="true" />}>
+              <CodeEditor
+                language={activeTab === TAB.CSS ? "css" : "html"}
+                label={LABELS[activeTab]}
+                editor={editor}
+                onChange={onChange}
+                onBlur={onBlur}
+              />
+            </Suspense>
+          </EditorLoadBoundary>
         </section>
       </div>
     </div>

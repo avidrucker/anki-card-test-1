@@ -23,8 +23,7 @@ test('the preview renders while the editor is still downloading, and the editor 
 
   // While the editor's file is held back: the card has rendered...
   await waitForPreview(page);
-  const cardText = await previewFrame(page).locator('body').innerText();
-  expect(cardText.trim().length).toBeGreaterThan(0);
+  await expect(previewFrame(page).locator('body')).not.toHaveText(/^\s*$/);
   // ...the editor's file was asked for, and isn't there yet; its panel is
   // a placeholder in the editor's place.
   expect(editorRequested).toBe(true);
@@ -53,8 +52,7 @@ test('if the editor fails to load, the rest of the app keeps working and Retry l
   // The editor's file failed: the header and the card preview still render...
   await expect(designName(page)).not.toHaveText('');
   await waitForPreview(page);
-  const cardText = await previewFrame(page).locator('body').innerText();
-  expect(cardText.trim().length).toBeGreaterThan(0);
+  await expect(previewFrame(page).locator('body')).not.toHaveText(/^\s*$/);
   // ...and the editor's panel says so, with a way to try again.
   const failure = page.locator('.editor').getByRole('alert');
   await expect(failure).toContainText("The editor couldn't load");
