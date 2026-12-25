@@ -18,6 +18,10 @@ Measured on `main` at `de5aec6`, 2026-12-25.
 | [CL-4](#cl-4-run-mutation-testing-once-on-the-pure-modules) | Run mutation testing once on the pure modules | proposed |
 | [CL-5](#cl-5-a-module-that-turns-a-design-into-an-export) | A module that turns a design into an export | proposed |
 | [CL-6](#cl-6-move-srccardutilsjs-into-srcdesigner) | Move `src/cardUtils.js` into `src/designer/` | proposed |
+| [CL-7](#cl-7-a-failed-editor-load-must-not-blank-the-app) | A failed editor load must not blank the app (adds to CL-1) | see status log |
+| [CL-8](#cl-8-also-move-srciconsjsx) | Also move `src/icons.jsx` (corrects CL-6) | see status log |
+| [CL-9](#cl-9-decide-how-the-renderer-comparison-treats-filters-we-dont-implement) | Decide how the renderer comparison treats filters we don't implement (adds to CL-3) | see status log |
+| [CL-10](#cl-10-watch-the-parallel-responsive-audit-for-flakes) | Watch the parallel responsive audit for flakes (adds to CL-2) | see status log |
 
 ## CL-1. Load the editor after the preview
 
@@ -116,3 +120,78 @@ Measured on `main` at `de5aec6`, 2026-12-25.
   change.
 - **Tests:** none new; the existing `cardUtils.test.js` moves with it.
 - **Done when:** moved, the next time that code is touched.
+
+## How this file is kept
+
+Ideas are only ever appended. An idea is never edited, removed or deleted
+after it's added, even when it turns out wrong or incomplete: a later idea
+says what changed and names the one it adds to or corrects. Status changes
+go in the status log at the end, as new dated lines, not by editing the
+table.
+
+## CL-7. A failed editor load must not blank the app
+
+- **Adds to:** CL-1. Found in the review of #19.
+- **Measured:** on #19 before this fix, with the editor's file request
+  aborted in Playwright, the app rendered nothing: `#root` had 0 children,
+  with no header and no preview. `React.lazy` throws the failed load during
+  rendering, and nothing caught it. That can happen when a phone goes
+  offline, or when a deploy deletes the old hashed file while a page is open
+  (CI's `gh-pages` deploy runs without `--add`).
+- **Proposal:** an error boundary around the lazy editor. Only the editor
+  panel shows "The editor couldn't load" with a Retry button. Retry makes a
+  new lazy component, since React keeps a failed load's error. The loading
+  placeholder gets `role="status"` and the name "Loading editor".
+- **Tests:** **write** (`e2e/lazy-editor.spec.js`). Prove arm: with the
+  editor's file aborted, the header and preview render and the panel shows
+  an alert with Retry. Control arm: once the file can load, Retry shows the
+  editor with the design's code. Red before the fix, green after.
+- **Done when:** merged with #19.
+
+## CL-8. Also move `src/icons.jsx`
+
+- **Corrects:** CL-6, which says `src/cardUtils.js` is the only module left
+  at the top of `src/` outside the feature folders. `src/icons.jsx` is
+  there too (besides `App.jsx` and `main.jsx`, which belong there).
+- **Proposal:** move `icons.jsx` to `src/components/`, in the same change
+  as CL-6. No behaviour change.
+- **Tests:** none new. Imports are checked by the build and lint, and
+  every icon is rendered by the existing end-to-end tests.
+- **Done when:** moved, the next time that code is touched.
+
+## CL-9. Decide how the renderer comparison treats filters we don't implement
+
+- **Adds to:** CL-3.
+- **Measured:** `src/domain/template.js` says that filters other than
+  `text` and `type` "pass the text through unchanged"; Anki implements some
+  of them (its header names furigana, hint and cloze).
+- **Proposal:** before the comparison with Anki runs, list those filters
+  and decide for each: implement it, or record it as a known difference
+  with a reason. Otherwise the comparison's first results are differences
+  we already know about.
+- **Tests:** none of its own. The comparison in CL-3 is the test, and the
+  list of known differences is what it checks against.
+- **Done when:** the list exists, and each filter is implemented or
+  recorded.
+
+## CL-10. Watch the parallel responsive audit for flakes
+
+- **Adds to:** CL-2.
+- **Measured:** with `fullyParallel`, each CI shard runs 2 browsers at once
+  on a 2-core runner (the log says "using 2 workers"). The audit measures
+  layout and contrast after waiting for animation frames, which heavier
+  load could make timing-dependent. Two runs of #20 so far: both green.
+- **Proposal:** after #20 merges, look at the responsive results of the
+  next several CI runs. If a design's result changes between runs with no
+  change to that design, set `workers: 1` for the `responsive` project in
+  CI. Each shard then takes about twice as long, which still beats one job.
+- **Tests:** none new. Repeated CI runs are the evidence.
+- **Done when:** about ten runs without a flake, or the workers change is
+  made.
+
+## Status log
+
+- 2026-12-25: CL-1 and CL-7: fix pushed to #19 (red `3c4fef8`, then green);
+  #19 not merged yet.
+- 2026-12-25: CL-2 and CL-10: #20 green twice; not merged yet.
+- 2026-12-25: CL-8, CL-9: proposed.
