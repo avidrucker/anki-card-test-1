@@ -20,7 +20,8 @@
     "goldens": "sh scripts/goldens-docker.sh",
     "goldens:update": "sh scripts/goldens-docker.sh --update-snapshots",
     "test:responsive": "playwright test --project=responsive",
-    "spec:schema": "node scripts/generate-anki-export-schema.mjs"
+    "spec:schema": "node scripts/generate-anki-export-schema.mjs",
+    "check:bundle": "node scripts/check-bundle-size.mjs"
   },
   "dependencies": {
     "@codemirror/lang-html": "^6.4.9",

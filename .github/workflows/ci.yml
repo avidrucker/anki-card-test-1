@@ -29,6 +29,8 @@ jobs:
       - name: Probe card is up to date with the themes
         run: pnpm probe:generate && git diff --exit-code compat/probe
       - run: pnpm build
+      - name: Startup JavaScript size (editor must stay out of the main file)
+        run: pnpm check:bundle
 
   e2e:
     runs-on: ubuntu-latest
