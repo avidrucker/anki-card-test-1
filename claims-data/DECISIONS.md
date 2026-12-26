@@ -80,3 +80,15 @@ or removed (see `README.md`).
 - **Evidence behind the choice:** in `public/dummy_card_data.json`, the six
   real notes each have a different `term`, while `audio` is a list of file
   names (two files in one note).
+
+## DEC-7. A sample note's `Tags` become its Anki tags, not a field
+
+- **Decided:** 2026-12-26, by Avi (voice), taking Claude's recommendation.
+- **Decision:** in the MVP export (issue 30), each sample note's `Tags` list
+  becomes that note's Anki tags. The note type gets no `Tags` field, so it
+  has the six fields of DEC-5. A template's `{{Tags}}` then shows the tags
+  as Anki does.
+- **Evidence:** the 25 tags on the six real sample notes in
+  `public/dummy_card_data.json` all pass export rule N5 (checked
+  2026-12-26 with `tagProblem`). What Anki does with a field named `Tags`
+  was not checked, and this decision avoids needing to.
