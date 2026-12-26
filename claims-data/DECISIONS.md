@@ -24,3 +24,14 @@ or removed (see `README.md`).
   C1, C2 and C3 were renamed `CON-1`, `CON-2` and `CON-3`, everywhere they
   were mentioned. Their content is unchanged.
 - **Why:** the IDs then match the scheme used in Avi's other ledgers.
+
+## DEC-3. The MVP writes Anki's modern package format; legacy comes after the MVP
+
+- **Decided:** 2026-12-25, by Avi (voice).
+- **Decision:** the `.apkg` writer for the MVP (issue 14) writes Anki's
+  modern package format (the newer collection layout, compressed). The
+  legacy format, which older clients such as old AnkiDroid versions also
+  import, is a separate piece of work after the MVP (issue 29).
+- **Why:** Avi's choice. Claude had recommended legacy first, because every
+  client imports it and it needs only SQLite and a zip library; the modern
+  format also needs compression in the browser.
