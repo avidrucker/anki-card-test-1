@@ -1,0 +1,15 @@
+# Decisions
+
+Decisions of record for this project. Entries are only added, never edited
+or removed (see `README.md`).
+
+## D1. This project's ledger is committed, and holds no work tracking
+
+- **Decided:** 2026-12-25, by Avi (voice).
+- **Decision:** as an exception to the `verify-claims` skill, which keeps
+  `claims-data/` out of git, this project's ledger is committed in the repo,
+  in `claims-data/`. It holds decisions, concerns, claims and draft claims.
+  Tasks to build or fix things are GitHub issues; bugs are GitHub issues
+  too where GitHub can track them. No to-dos in the ledger.
+- **Why:** keep one place for what we know and decide, and not duplicate
+  the work tracking GitHub already does.
