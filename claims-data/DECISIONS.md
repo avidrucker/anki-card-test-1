@@ -35,3 +35,22 @@ or removed (see `README.md`).
 - **Why:** Avi's choice. Claude had recommended legacy first, because every
   client imports it and it needs only SQLite and a zip library; the modern
   format also needs compression in the browser.
+
+## DEC-4. Note IDs (guids) come from the note's content, for the MVP
+
+- **Decided:** 2026-12-25, by Avi (voice), taking Claude's recommendation.
+- **Decision:** for the MVP, the `.apkg` writer (issue 14) derives each
+  note's guid from its content (for example, a hash of the note type's name
+  and the note's first field), so the same note gets the same guid on every
+  export. The exact recipe is set in issue 14's spec.
+- **Alternative kept open:** random guids stored with each note, which
+  survive any edit but need the designer to save them. Avi asked that this
+  stay on record as a possible future alternative, alongside or instead of
+  the content-based guid. Not yet a ticket.
+- **Why:** content-based needs no storage, which the designer doesn't have
+  for notes yet. This is Claude's judgement, not a measurement. The trade-off:
+  editing a note's first field makes it a new note on re-import.
+- **Not yet verified:** that Anki recognises an already-imported note by its
+  guid when a package is imported again. That comes from Anki's documented
+  behaviour as Claude understands it, not from a test; issue 14's
+  import-into-Anki CI test should check it.
