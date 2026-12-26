@@ -28,8 +28,11 @@ FILES = {
 }
 
 
-def reported_unused():
-    """Build a collection that references FILES as described, run Check Media, return its unused list."""
+def check_media():
+    """Build a collection that references FILES as described, run Check Media.
+
+    Returns (the files Check Media reports as unused, the files in the media folder when it ran).
+    """
     with tempfile.TemporaryDirectory() as folder:
         col = Collection(os.path.join(folder, "collection.anki2"))
         try:
@@ -53,7 +56,8 @@ def reported_unused():
                 with open(os.path.join(col.media.dir(), name), "wb") as f:
                     f.write(b"probe " + name.encode())
 
-            return set(col.media.check().unused)
+            present = set(os.listdir(col.media.dir()))
+            return set(col.media.check().unused), present
         finally:
             col.close()
 
@@ -61,9 +65,13 @@ def reported_unused():
 class CheckMediaTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.unused = reported_unused()
+        cls.unused, cls.present = check_media()
 
-    # Controls: the check tells used from unused at all.
+    # Controls: the files exist, and the check tells used from unused at all.
+    # Without the first, the "is not unused" tests would pass with no files at all.
+    def test_control_every_file_is_in_the_media_folder(self):
+        self.assertEqual(self.present, set(FILES))
+
     def test_control_a_file_a_note_field_uses_is_not_unused(self):
         self.assertNotIn("field_plain.jpg", self.unused)
 
