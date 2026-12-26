@@ -14,7 +14,7 @@ makes it moot. A closed concern stays in the file with its outcome.
 Fields: **Status** (open / closed), **Raised** (date and where), **Affects**,
 **Concern**, **Evidence so far**, **Settles it**, **Blocks**, **Outcome**.
 
-## C1. Anki may delete a font that only CSS uses
+## CON-1. Anki may delete a font that only CSS uses
 
 - **Status:** open
 - **Raised:** 2026-12-24, in the review of #11 (comment on #11).
@@ -45,7 +45,7 @@ Fields: **Status** (open / closed), **Raised** (date and where), **Affects**,
   turns out differently: Check Media keeps `_` files either way.
 - **Outcome:** —
 
-## C2. Anki may delete 13 media files that designs use only from CSS
+## CON-2. Anki may delete 13 media files that designs use only from CSS
 
 - **Status:** open
 - **Raised:** 2026-12-25, in the review of #11 (finding N3).
@@ -68,7 +68,7 @@ Fields: **Status** (open / closed), **Raised** (date and where), **Affects**,
   | Stormy Night Poster | `cloudy_sky.jpg` |
 
   (`Chalkduster.woff` is removed by #11.)
-- **Concern:** the same mechanism as C1, for these files. Check Media lists
+- **Concern:** the same mechanism as CON-1, for these files. Check Media lists
   a media file as unused unless a note field refers to it or its name
   starts with `_`. Note type CSS is not read. A user who deletes unused
   media loses these files. The designs then work only online, through
@@ -78,7 +78,7 @@ Fields: **Status** (open / closed), **Raised** (date and where), **Affects**,
   - The list above: a scan of each design's `cardCss`, `frontHtml` and
     `backHtml` for `url(...)` values that aren't `http(s):`, `data:`, `#` or
     `/` URLs.
-  - The mechanism: Anki's source, as cited in C1 (`rslib/src/media/check.rs`
+  - The mechanism: Anki's source, as cited in CON-1 (`rslib/src/media/check.rs`
     at `fd8bcb4`).
   - Not checked: whether every design has a working jsDelivr fallback for
     every file, and how each design looks without them. Not seen in a real
@@ -88,7 +88,7 @@ Fields: **Status** (open / closed), **Raised** (date and where), **Affects**,
 - **Blocks:** nothing yet.
 - **Outcome:** —
 
-## C3. Anki may delete an image a design uses only from its templates
+## CON-3. Anki may delete an image a design uses only from its templates
 
 - **Status:** open
 - **Raised:** 2026-12-25, while writing research ticket #21.
@@ -97,13 +97,13 @@ Fields: **Status** (open / closed), **Raised** (date and where), **Affects**,
   `<img class="background-image" src="blue_circuits.jpg" />`, from the
   collection's media folder. No note field refers to the file and its name
   doesn't start with `_`.
-- **Concern:** the same Check Media mechanism as C1 and C2, reached through
+- **Concern:** the same Check Media mechanism as CON-1 and CON-2, reached through
   a template instead of CSS. A user who deletes unused media loses
-  `blue_circuits.jpg`. Unlike most C2 files, an `<img src>` has no jsDelivr
+  `blue_circuits.jpg`. Unlike most CON-2 files, an `<img src>` has no jsDelivr
   fallback, so the background is then missing online too, not only offline.
 - **Evidence so far:**
   - The reference: the design's `frontHtml` and `backHtml`.
-  - The mechanism: Anki's source, as cited in C1. Check Media collects
+  - The mechanism: Anki's source, as cited in CON-1. Check Media collects
     references from note fields only, so a template's `src` is not counted.
   - Checked and excluded: Code Rain's back template mentions
     `code_rain.jpg`, but only inside an HTML comment, and the file isn't in

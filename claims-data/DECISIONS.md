@@ -13,3 +13,14 @@ or removed (see `README.md`).
   too where GitHub can track them. No to-dos in the ledger.
 - **Why:** keep one place for what we know and decide, and not duplicate
   the work tracking GitHub already does.
+
+## DEC-2. Ledger IDs use kind prefixes; concerns C1–C3 renamed once
+
+- **Decided:** 2026-12-25, by Avi (voice).
+- **Decision:** ledger entries carry IDs with a kind prefix: `CON-<n>` for
+  concerns and `DEC-<n>` for decisions (the scheme is in `README.md`), and
+  code and tests refer to entries by these IDs. As a one-time exception to
+  the rule that entries aren't edited, the three concerns first filed as
+  C1, C2 and C3 were renamed `CON-1`, `CON-2` and `CON-3`, everywhere they
+  were mentioned. Their content is unchanged.
+- **Why:** the IDs then match the scheme used in Avi's other ledgers.

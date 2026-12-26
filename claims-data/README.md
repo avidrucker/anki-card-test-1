@@ -13,6 +13,19 @@ work itself. It follows the `verify-claims` skill (avidrucker/claude-config,
 | `draft-claims.md` | Statements about code, libraries or data, drafted for Avi to admit. |
 | `unverified-claims.md`, `verified-claims.md`, `bad-claims.md`, question files | Created when the first entry needs one, as the skill describes. |
 
+## IDs
+
+| Kind | ID | Example |
+|---|---|---|
+| Concern | `CON-<n>` | `CON-1` |
+| Decision | `DEC-<n>` | `DEC-1` |
+| Draft claim | `d<n>`, a placeholder until admitted | `d1` |
+| Claim (admitted) | `ANK-C-<NNN>`, minted on admission, per the skill | `ANK-C-001` |
+| Question | `ANK-Q-<NNN>`, per the skill | `ANK-Q-001` |
+
+`<n>` and `<NNN>` count up from 1 within each kind and are never reused.
+Code, tests and docs refer to entries by these IDs.
+
 ## What doesn't
 
 Tasks, to-dos and bugs are GitHub issues, and work in progress is GitHub
