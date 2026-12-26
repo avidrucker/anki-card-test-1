@@ -2,7 +2,7 @@
 
 What we know, what we've decided, and what worries us, kept apart from the
 work itself. It follows the `verify-claims` skill (avidrucker/claude-config,
-`skills/verify-claims`), with one exception for this project (decision D1).
+`skills/verify-claims`), with one exception for this project (decision DEC-1).
 
 ## What goes here
 

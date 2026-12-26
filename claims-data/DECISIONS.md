@@ -3,7 +3,7 @@
 Decisions of record for this project. Entries are only added, never edited
 or removed (see `README.md`).
 
-## D1. This project's ledger is committed, and holds no work tracking
+## DEC-1. This project's ledger is committed, and holds no work tracking
 
 - **Decided:** 2026-12-25, by Avi (voice).
 - **Decision:** as an exception to the `verify-claims` skill, which keeps
