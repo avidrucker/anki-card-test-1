@@ -67,3 +67,16 @@ or removed (see `README.md`).
 - **Why:** Avi wants designs applied to any note type eventually, which is
   a larger design and engineering problem; the fixed six fields get a
   working export first.
+
+## DEC-6. `term` is the first field of the exported note type
+
+- **Decided:** 2026-12-26, by Avi (voice), for his Japanese vocabulary notes.
+- **Decision:** in the MVP export (issue 30), `term` is the note type's first
+  field. It is therefore Anki's sort field, and by DEC-4 the field each
+  note's guid is built from.
+- **The other five fields:** not decided by Avi. Unless he says otherwise,
+  issue 30 keeps the sample data's order for them: `audio`, `reading`,
+  `translation`, `transliteration`, `picture` (Claude's default).
+- **Evidence behind the choice:** in `public/dummy_card_data.json`, the six
+  real notes each have a different `term`, while `audio` is a list of file
+  names (two files in one note).
