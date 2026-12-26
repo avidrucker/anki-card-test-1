@@ -218,3 +218,5 @@ table.
 - 2026-12-25: CL-7: Retry changed to reload the page (`d54158f`) after CI's
   Chromium failed the Retry test; PR 19 green twice in CI since.
 - 2026-12-25: CL-11: proposed.
+- 2026-12-25: CL-11: failed again in CI on PR 25 (48 fallback-font frames), a
+  change with no app code; passed on rerun. Two failures seen so far.
