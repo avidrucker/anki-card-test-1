@@ -1,6 +1,6 @@
 # Does Anki's Check Media treat CSS- and template-only media as unused?
 
-Research for issue 21. Evidence for concerns C1, C2 and C3 in
+Research for issue 21. Evidence for concerns CON-1, CON-2 and CON-3 in
 `claims-data/CONCERNS.md`.
 
 ## Answer (questions 1 and 2 of issue 21)

@@ -1,6 +1,6 @@
 """What Anki's Check Media reports as unused, run with Anki's own code.
 
-Evidence for concerns C1, C2 and C3 in claims-data/CONCERNS.md, and for
+Evidence for concerns CON-1, CON-2 and CON-3 in claims-data/CONCERNS.md, and for
 issue 21. Uses Anki's Python package (compat/anki/requirements.txt pins
 the version in compat/anki-targets.js), so it needs no Anki app.
 
@@ -78,7 +78,7 @@ class CheckMediaTest(unittest.TestCase):
     def test_control_a_file_nothing_uses_is_unused(self):
         self.assertIn("orphan_plain.jpg", self.unused)
 
-    # C1, C2: a file used only from note type CSS counts as unused...
+    # CON-1, CON-2: a file used only from note type CSS counts as unused...
     def test_css_only_file_without_underscore_is_unused(self):
         self.assertIn("css_plain.woff2", self.unused)
 
@@ -86,7 +86,7 @@ class CheckMediaTest(unittest.TestCase):
     def test_css_only_file_with_underscore_is_not_unused(self):
         self.assertNotIn("_css_underscore.woff2", self.unused)
 
-    # C3: the same for a file used only from a template.
+    # CON-3: the same for a file used only from a template.
     def test_template_only_file_without_underscore_is_unused(self):
         self.assertIn("tmpl_plain.jpg", self.unused)
 

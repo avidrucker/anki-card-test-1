@@ -111,7 +111,7 @@ jobs:
           cache: pip
           cache-dependency-path: compat/anki/requirements.txt
       - run: pip install -r compat/anki/requirements.txt
-      - name: Anki's Check Media (concerns C1-C3)
+      - name: Anki's Check Media (concerns CON-1 to CON-3)
         run: python -m unittest discover -s compat/anki -v
 
   # Layout audit of every design, phone to desktop: about 14 minutes in one
