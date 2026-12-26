@@ -21,7 +21,8 @@
     "goldens:update": "sh scripts/goldens-docker.sh --update-snapshots",
     "test:responsive": "playwright test --project=responsive",
     "spec:schema": "node scripts/generate-anki-export-schema.mjs",
-    "check:bundle": "node scripts/check-bundle-size.mjs"
+    "check:bundle": "node scripts/check-bundle-size.mjs",
+    "test:anki": "python -m unittest discover -s compat/anki -v"
   },
   "dependencies": {
     "@codemirror/lang-html": "^6.4.9",

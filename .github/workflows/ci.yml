@@ -99,6 +99,21 @@ jobs:
           git push origin "$branch"
           echo "Pushed $branch: open a pull request from it to review the images." >> "$GITHUB_STEP_SUMMARY"
 
+  # Claims about Anki itself, checked with Anki's own Python package (no app
+  # needed). Version pinned in compat/anki/requirements.txt.
+  anki:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: compat/anki/requirements.txt
+      - run: pip install -r compat/anki/requirements.txt
+      - name: Anki's Check Media (concerns CON-1 to CON-3)
+        run: python -m unittest discover -s compat/anki -v
+
   # Layout audit of every design, phone to desktop: about 14 minutes in one
   # job, so it runs as 4 parallel jobs, each with a quarter of the designs.
   responsive:
