@@ -113,7 +113,7 @@ version, and the device and OS.
      (`url(SchoolbellChalk.woff2)`) with the computer offline.
   2. **Tools → Check Media** lists a font used only from CSS as unused
      unless its name starts with `_`, and keeps it when it does. Anki's
-     source says so (concern C1 in
+     source says so (concern CON-1 in
      [claims-data/CONCERNS.md](../claims-data/CONCERNS.md)); confirm it in Anki.
   3. With no file in the media folder and the computer online, the jsDelivr
      URL is used instead.
