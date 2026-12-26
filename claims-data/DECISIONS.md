@@ -54,3 +54,16 @@ or removed (see `README.md`).
   guid when a package is imported again. That comes from Anki's documented
   behaviour as Claude understands it, not from a test; issue 14's
   import-into-Anki CI test should check it.
+
+## DEC-5. The MVP exports today's six fixed fields; mapping fields onto design roles comes after
+
+- **Decided:** 2026-12-26, by Avi (voice).
+- **Decision:** for the MVP, a design is exported with the six field names
+  every built-in design uses today (`term`, `reading`, `translation`,
+  `transliteration`, `audio`, `picture`), in issue 30. Letting a design
+  declare roles (main term, reading, zero or more audio, zero or more
+  images, …) and mapping any note type's fields onto them comes after the
+  MVP, in issue 31.
+- **Why:** Avi wants designs applied to any note type eventually, which is
+  a larger design and engineering problem; the fixed six fields get a
+  working export first.
