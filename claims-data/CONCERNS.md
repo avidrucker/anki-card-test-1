@@ -169,3 +169,37 @@ Fields: **Status** (open / closed), **Raised** (date and where), **Affects**,
 - **Settles it:** #38 (other engines, history, and which values give a visible texture).
 - **Blocks:** nothing.
 - **Outcome:** —
+
+## CON-6. Code Rain's play-button hover and press rules never apply
+
+- **Status:** open
+- **Raised:** 2026-12-27, while writing the interaction tests for #35 (PR #42).
+- **Affects:** Code Rain. Its CSS has `.grow-custom > *:hover, .grow-custom > *:focus`
+  (scale 1.05) and `.grow-custom > *:active` (scale 0.9), but its templates put
+  `{{audio}}` in a `<p>` without the `grow-custom` class.
+- **Concern:** the play button may be meant to grow on hover and shrink on press,
+  as in the designs that share these rules, and does not.
+- **Evidence so far:** layer 1 of `e2e/interactions.spec.js` measures no style
+  change on hover or press of Code Rain's play button (front and back), and the
+  front template's audio wrapper has classes `ma0 f2 z-1 pointer dib mr-auto
+  relative glowing-text append-play-btn-text`. Whether the missing class is
+  intended is not known.
+- **Settles it:** Avi decides whether Code Rain's play button should grow.
+- **Blocks:** nothing.
+- **Outcome:** —
+
+## CON-7. Beach Night and Starry Night Poster's `.show-on-hover` rule matches nothing on the back
+
+- **Status:** open
+- **Raised:** 2026-12-27, while writing the interaction tests for #35 (PR #42).
+- **Affects:** Beach Night Poster and Starry Night Poster: `.show-on-hover:hover`
+  sets opacity, but no element on the back side has the class. (Stormy Night
+  Poster uses it on the picture.)
+- **Concern:** the rule may be left over, or the picture may be meant to fade in
+  on hover, as in Stormy Night Poster, and does not.
+- **Evidence so far:** a script that matched each interaction rule's selector
+  against the rendered back side found 0 elements for `.show-on-hover` in these
+  two designs; layer 1 measures no style change on hovering their picture.
+- **Settles it:** Avi decides whether the picture should react to hover there.
+- **Blocks:** nothing.
+- **Outcome:** —
