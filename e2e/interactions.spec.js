@@ -77,9 +77,9 @@ async function open(page, design, side, { photo = false } = {}) {
  */
 async function measure(page, widget) {
   const { find, action } = WIDGETS[widget];
-  await mouseAway(page);
   const at = await centerOf(page, find);
   if (!at) return 'absent';
+  await mouseAway(page);
   if (action === 'hover') {
     const rest = await snapshot(page);
     await page.mouse.move(at.x, at.y);
@@ -165,9 +165,9 @@ for (const design of DESIGNS) {
 
 /** Layer 2: perform a check's action and read its value (see designChecks.js). */
 async function measureCheck(page, c) {
-  await mouseAway(page);
   if (c.kind === 'palette') {
     const at = await centerOf(page, c.on);
+    await mouseAway(page);
     const count = async () => {
       await finishTransitions(page);
       const png = await page.locator(c.target).first().screenshot();
@@ -189,6 +189,7 @@ async function measureCheck(page, c) {
   if (c.action !== 'none') {
     const at = await centerOf(page, c.on);
     if (!at) return `no visible element for ${c.on}`;
+    await mouseAway(page);
     await page.mouse.move(at.x, at.y);
     if (c.action === 'focus') await page.mouse.click(at.x, at.y);
     if (c.action === 'press') await page.mouse.down();

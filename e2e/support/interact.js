@@ -50,14 +50,22 @@ export function changed(a, b) {
   return Object.keys(b).filter((k) => a[k] !== b[k] && b[k] !== 'ua-ring');
 }
 
-/** Finish running CSS transitions so the end state is measured, without fixed sleeps. */
+/**
+ * Let style catch up with the last input, then finish every running CSS
+ * transition so the end state is measured, without fixed sleeps. A hover change
+ * can start its transition a frame after the mouse moved, so this repeats
+ * (two frames, finish) until a pass finds no transition running, up to 5 passes.
+ */
 export async function finishTransitions(page) {
-  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => {
-    for (const a of document.getAnimations()) {
-      if (a instanceof window.CSSTransition) a.finish();
+  await page.evaluate(async () => {
+    const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    for (let pass = 0; pass < 5; pass++) {
+      await frames();
+      const running = document.getAnimations().filter((a) => a instanceof window.CSSTransition && a.playState === 'running');
+      if (!running.length && pass > 0) return;
+      running.forEach((a) => a.finish());
     }
-    requestAnimationFrame(() => resolve());
-  })));
+  });
 }
 
 /**
@@ -83,14 +91,21 @@ export async function removeRules(page, selectorText = null) {
   }, [selectorText, INTERACTION_PSEUDOS.source]);
 }
 
-/** Center of the first visible element matching `selector` inside #qa, or null. */
+/**
+ * Center of the first visible element matching `selector`, after scrolling it
+ * into view, or null. Waits two frames after scrolling, so the coordinates and
+ * the browser's hit testing agree (hover state is otherwise left over from the
+ * old scroll position).
+ */
 export async function centerOf(page, selector) {
-  return page.evaluate((sel) => {
+  return page.evaluate(async (sel) => {
+    const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     for (const el of document.querySelectorAll(sel)) {
       const r = el.getBoundingClientRect();
       const cs = getComputedStyle(el);
       if (r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none') {
         el.scrollIntoView({ block: 'center', inline: 'center' });
+        await frames();
         const s = el.getBoundingClientRect();
         return { x: s.left + s.width / 2, y: s.top + s.height / 2 };
       }
@@ -99,7 +114,11 @@ export async function centerOf(page, selector) {
   }, selector);
 }
 
-/** Move the mouse away from the card, to a corner no design puts content in. */
+/**
+ * Move the mouse out of the page, which clears every :hover. A point inside the
+ * page is not enough: over an <iframe> (Code Rain's background) the page keeps
+ * its old hover state, because the events go to the frame.
+ */
 export async function mouseAway(page) {
-  await page.mouse.move(1, 1);
+  await page.mouse.move(-1, -1);
 }

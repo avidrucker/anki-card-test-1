@@ -43,6 +43,7 @@ export const EXPECTED_NONE = {
     "back/play-hover": { kind: "unstyled", reason: "The .grow-custom hover rule exists, but the play button is not inside .grow-custom." },
     "back/play-active": { kind: "unstyled", reason: "The .grow-custom :active rule exists, but the play button is not inside .grow-custom." },
     "back/hint-click": { kind: "absent", reason: "No hint link on the back side." },
+    "back/term-hover": { kind: "unstyled", reason: "Hovering the term changes no style in this design." },
   },
   "Da Vinci Sketch": {
     "front/play-hover": { kind: "unstyled", reason: "Hovering the play button changes no style in this design." },
