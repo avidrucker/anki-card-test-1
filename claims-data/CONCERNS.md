@@ -169,3 +169,33 @@ Fields: **Status** (open / closed), **Raised** (date and where), **Affects**,
 - **Settles it:** #38 (other engines, history, and which values give a visible texture).
 - **Blocks:** nothing.
 - **Outcome:** —
+
+## CON-6. Designs lose their layout offline because they load Tachyons (and fonts) from the web
+
+- **Status:** open
+- **Raised:** 2026-12-27, by Agent Raspberry, from the issue 21 question 4 research run.
+- **Affects:** the 17 built-in designs that `@import` Tachyons from unpkg, and
+  those that load Google Fonts. In Anki on a device with no network, the
+  imports fail.
+- **Concern:** offline, these designs lose their layout, not only their
+  fonts. Centring, spacing and the card frame collapse, and Beach Night
+  Poster renders almost blank. This holds even when all of a design's local
+  media files are present.
+- **Evidence so far:** `e2e/research/design-without-media.research.js`, run
+  2026-12-27 on Chrome (local), phone and desktop pages:
+  - With the local files present and nothing loaded from the network, the
+    Beach, Starry and Stormy Night Posters differ from normal in 94–100% of
+    pixels. Their local files make no difference offline (0%).
+  - Stormy Night Poster loads no Google Fonts, only Tachyons from the web,
+    and still collapses. So losing Tachyons alone is enough to break its
+    layout.
+  - Which designs depend on Tachyons for layout, rather than only using a
+    few classes, is not yet isolated. The run blocks Tachyons and fonts
+    together.
+  - Not seen in a real Anki (item A9 in `compat/VERIFY_IN_ANKI.md`).
+- **Settles it:** a research run that blocks Tachyons and Google Fonts
+  separately; then A9 on a real device.
+- **Blocks:** nothing yet. Bears on issue 23 (a permanent CDN location) and
+  issue 24 (an offline download), whose remedies would have to include
+  Tachyons and fonts, not only local media.
+- **Outcome:** —
