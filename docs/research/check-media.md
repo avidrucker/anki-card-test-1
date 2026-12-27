@@ -50,3 +50,9 @@ note fields only, and `_` names are skipped).
   scanner).
 - Question 4: how each affected design looks without its files.
 - Question 5: options for the fix, compared.
+
+## Question 3: every local media file the built-in designs use
+
+Answered 2026-12-27 with `localMediaReferences` (`src/domain/mediaReferences.js`), which searches CSS `url()` and `@import`, and template `src` and `href`. It skips web URLs, `data:` URLs, rooted paths, `#fragments`, `{{Field}}` values and anything inside a comment.
+
+On `main` at `09a7a53` it finds **14 distinct local files, referenced 18 times, by 11 designs**. That is exactly the 13 files of concern CON-2 plus `blue_circuits.jpg` of CON-3. No file beyond those two concerns, and every one of the 14 exists in `public/`. The test "every local file a built-in design refers to exists in public/" keeps that true as designs change.
