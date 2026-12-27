@@ -15,6 +15,13 @@ export default defineConfig({
   },
   projects: [
     {
+      // Research measurements, run by hand only (pnpm exec playwright test
+      // --project=research); not run in CI. See e2e/research/.
+      name: 'research',
+      testMatch: /\.research\.js$/,
+      use: { browserName: 'chromium' },
+    },
+    {
       // Behaviour tests: run anywhere.
       name: 'chromium',
       use: { browserName: 'chromium' },
