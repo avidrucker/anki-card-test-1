@@ -113,3 +113,59 @@ Fields: **Status** (open / closed), **Raised** (date and where), **Affects**,
   route; question 1 tests templates as well as CSS).
 - **Blocks:** nothing yet.
 - **Outcome:** —
+
+## CON-4. Two designs remove an SVG filter with an empty `url("")`, not `filter: none`
+
+- **Status:** open
+- **Raised:** 2026-12-27, while writing issue #35; researched in #36.
+- **Affects:** 8 Bit Console (`.image-wrapper:hover` and `.image-wrapper:hover *`
+  set `filter: url("")` over `.image-wrapper { filter: url(#colorFilter) }`) and
+  Blackboard and Chalk (`.chalk-filter-hide:hover { filter: url("") }` over
+  `.chalk-filter { filter: url(#chalkEffect) }`).
+- **Concern:** the hover effect depends on how engines handle an empty filter
+  reference, an error-handling path, instead of the explicit `filter: none`. If an
+  engine handled it differently, the image could keep its filter or, as old
+  Gecko did for broken filter references, not be drawn at all.
+- **Evidence so far:**
+  - History: 8 Bit Console first used `filter: url(); /* intentionally left blank */`
+    on `.image-wrapper img:hover`; commit `24141c9` (2024-07-30) changed it to
+    `url("")` on `.image-wrapper:hover`. Blackboard and Chalk added its rule in
+    `04c2c5d` (2024-08-05). Neither commit says why `url("")` was chosen.
+  - Specs: CSS Values 3 says an empty `url()` resolves to an invalid resource
+    (like `about:invalid`); Filter Effects says a filter reference to a
+    non-existent object, or one that is not a `<filter>`, renders as if `filter`
+    were `none`. Both routes end at "no filter".
+  - Measured, headless Chrome 159 (`e2e/filter-empty-url.spec.js`): for
+    8 Bit Console, hover with `url("")` restores the unfiltered pixels (max channel
+    difference ≤ 3), `filter: none` renders identically (difference 0), and the red
+    arm (hover keeping `url(#colorFilter)`) does not restore them. Served from an
+    http origin, `url("")` makes no extra network request; the control `url()`
+    with a real path does. Computed value stays `url("")`.
+  - Not measured: Chromium 140 (Anki desktop 26.11), WebKit (AnkiMobile), Firefox.
+    Blackboard and Chalk's case cannot be measured by pixels because its filter
+    changes no pixels as shipped (CON-5).
+- **Settles it:** the same test in WebKit (css-features-demo issue 2 sets up
+  Playwright WebKit) and in Anki (issue #32). If they match Chrome, `url("")`
+  works but `filter: none` is the clearer equivalent.
+- **Blocks:** nothing.
+- **Fix proposed:** replace `url("")` with `filter: none` in both designs, in its
+  own issue, guarded by `e2e/filter-empty-url.spec.js` ("compare" arm).
+- **Outcome:** —
+
+## CON-5. Blackboard and Chalk's `#chalkEffect` filter changes no pixels
+
+- **Status:** open
+- **Raised:** 2026-12-27, while researching #36; research ticket #38.
+- **Affects:** Blackboard and Chalk: every element with `.chalk-filter` (audio
+  button, type-in box, hint links, term, reading, image wrapper).
+- **Concern:** the chalk texture the filter is meant to give may not appear at
+  all, so the design may not look as intended.
+- **Evidence so far:** headless Chrome 159, 72px text: the shipped filter changes
+  no pixel by more than 1 of 255. Controls prove the filter is live:
+  `operator="out"` or `tableValues="0 0 0"` change 7095 pixels; `baseFrequency="0.05"`
+  changes 1217. Recorded in `e2e/filter-empty-url.spec.js` ("finding (CON-5)").
+  Hypothesis (not verified): at `baseFrequency="1"` the noise alpha stays in the
+  middle third, which the `0 1 0` table maps to fully opaque.
+- **Settles it:** #38 (other engines, history, and which values give a visible texture).
+- **Blocks:** nothing.
+- **Outcome:** —
