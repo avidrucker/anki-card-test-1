@@ -199,3 +199,28 @@ Fields: **Status** (open / closed), **Raised** (date and where), **Affects**,
   issue 24 (an offline download), whose remedies would have to include
   Tachyons and fonts, not only local media.
 - **Outcome:** —
+
+## CON-7. A background listed as "local file, then jsDelivr copy" is two layers, not a fallback
+
+- **Status:** open
+- **Raised:** 2026-12-27, by Agent Raspberry, while comparing fixes for issue 21 (question 5).
+- **Affects:** Beach Night Poster, Ink on Ricepaper, Starry Night Poster and
+  Stormy Night Poster. Each has `background-image: url(<file>),
+  url(https://cdn.jsdelivr.net/…/<file>)`.
+- **Concern:** a comma-separated `background-image` paints every image as a
+  separate layer; it is not a fallback list (unlike `@font-face` `src`).
+  So the browser loads both copies, and draws both when both load. The
+  design's normal look then depends on both layers being present. Docs
+  and research so far (including the Q4 write-up) called these
+  "fallbacks".
+- **Evidence so far:** Ink on Ricepaper's image has transparency. With its
+  local file missing and the jsDelivr copy loading, its card changed
+  54–67% of pixels in the Q4 research run
+  (`e2e/research/design-without-media.research.js`), although the same
+  image still loaded. The three posters' images are opaque, so losing one
+  layer showed 0% change.
+- **Settles it:** a check that each of the four designs requests both URLs
+  when both are available, and the Q4 run repeated with only the jsDelivr
+  copy missing.
+- **Blocks:** nothing; bears on the fix options for CON-1 to CON-3 (issue 21).
+- **Outcome:** —
