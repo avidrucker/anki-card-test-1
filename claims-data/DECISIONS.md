@@ -92,3 +92,13 @@ or removed (see `README.md`).
   `public/dummy_card_data.json` all pass export rule N5 (checked
   2026-12-26 with `tagProblem`). What Anki does with a field named `Tags`
   was not checked, and this decision avoids needing to.
+
+## DEC-8. We write the `.apkg` writer ourselves, not with a library
+
+- **Decided:** 2027-01-01, by Avi (voice), taking Claude's recommendation.
+- **Decision:** issue 14's package writer is our own code, not a library
+  such as genanki-js or ankipack.
+- **Why:** most of the package's details are already decided here (DEC-3 to
+  DEC-7: modern format, content-based guids, six fixed fields, `term`
+  first, tags), and our own code can follow them exactly. This is Claude's
+  judgement; no library was evaluated against these decisions.
