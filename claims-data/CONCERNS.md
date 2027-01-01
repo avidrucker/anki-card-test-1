@@ -170,7 +170,62 @@ Fields: **Status** (open / closed), **Raised** (date and where), **Affects**,
 - **Blocks:** nothing.
 - **Outcome:** —
 
-## CON-6. Code Rain's play-button hover and press rules never apply
+## CON-6. Designs lose their layout offline because they load Tachyons (and fonts) from the web
+
+- **Status:** open
+- **Raised:** 2026-12-27, by Agent Raspberry, from the issue 21 question 4 research run.
+- **Affects:** the 17 built-in designs that `@import` Tachyons from unpkg, and
+  those that load Google Fonts. In Anki on a device with no network, the
+  imports fail.
+- **Concern:** offline, these designs lose their layout, not only their
+  fonts. Centring, spacing and the card frame collapse, and Beach Night
+  Poster renders almost blank. This holds even when all of a design's local
+  media files are present.
+- **Evidence so far:** `e2e/research/design-without-media.research.js`, run
+  2026-12-27 on Chrome (local), phone and desktop pages:
+  - With the local files present and nothing loaded from the network, the
+    Beach, Starry and Stormy Night Posters differ from normal in 94–100% of
+    pixels. Their local files make no difference offline (0%).
+  - Stormy Night Poster loads no Google Fonts, only Tachyons from the web,
+    and still collapses. So losing Tachyons alone is enough to break its
+    layout.
+  - Which designs depend on Tachyons for layout, rather than only using a
+    few classes, is not yet isolated. The run blocks Tachyons and fonts
+    together.
+  - Not seen in a real Anki (item A9 in `compat/VERIFY_IN_ANKI.md`).
+- **Settles it:** a research run that blocks Tachyons and Google Fonts
+  separately; then A9 on a real device.
+- **Blocks:** nothing yet. Bears on issue 23 (a permanent CDN location) and
+  issue 24 (an offline download), whose remedies would have to include
+  Tachyons and fonts, not only local media.
+- **Outcome:** —
+
+## CON-7. A background listed as "local file, then jsDelivr copy" is two layers, not a fallback
+
+- **Status:** open
+- **Raised:** 2026-12-27, by Agent Raspberry, while comparing fixes for issue 21 (question 5).
+- **Affects:** Beach Night Poster, Ink on Ricepaper, Starry Night Poster and
+  Stormy Night Poster. Each has `background-image: url(<file>),
+  url(https://cdn.jsdelivr.net/…/<file>)`.
+- **Concern:** a comma-separated `background-image` paints every image as a
+  separate layer; it is not a fallback list (unlike `@font-face` `src`).
+  So the browser loads both copies, and draws both when both load. The
+  design's normal look then depends on both layers being present. Docs
+  and research so far (including the Q4 write-up) called these
+  "fallbacks".
+- **Evidence so far:** Ink on Ricepaper's image has transparency. With its
+  local file missing and the jsDelivr copy loading, its card changed
+  54–67% of pixels in the Q4 research run
+  (`e2e/research/design-without-media.research.js`), although the same
+  image still loaded. The three posters' images are opaque, so losing one
+  layer showed 0% change.
+- **Settles it:** a check that each of the four designs requests both URLs
+  when both are available, and the Q4 run repeated with only the jsDelivr
+  copy missing.
+- **Blocks:** nothing; bears on the fix options for CON-1 to CON-3 (issue 21).
+- **Outcome:** —
+
+## CON-8. Code Rain's play-button hover and press rules never apply
 
 - **Status:** open
 - **Raised:** 2026-12-27, while writing the interaction tests for #35 (PR #42).
@@ -188,7 +243,7 @@ Fields: **Status** (open / closed), **Raised** (date and where), **Affects**,
 - **Blocks:** nothing.
 - **Outcome:** —
 
-## CON-7. Beach Night and Starry Night Poster's `.show-on-hover` rule matches nothing on the back
+## CON-9. Beach Night and Starry Night Poster's `.show-on-hover` rule matches nothing on the back
 
 - **Status:** open
 - **Raised:** 2026-12-27, while writing the interaction tests for #35 (PR #42).
