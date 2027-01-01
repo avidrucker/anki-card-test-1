@@ -239,7 +239,7 @@ Fields: **Status** (open / closed), **Raised** (date and where), **Affects**,
   front template's audio wrapper has classes `ma0 f2 z-1 pointer dib mr-auto
   relative glowing-text append-play-btn-text`. Whether the missing class is
   intended is not known.
-- **Settles it:** Avi decides whether Code Rain's play button should grow.
+- **Settles it:** research issue #47 (red-green test of the cause, and history), then Avi decides whether Code Rain's play button should grow.
 - **Blocks:** nothing.
 - **Outcome:** —
 
@@ -255,6 +255,6 @@ Fields: **Status** (open / closed), **Raised** (date and where), **Affects**,
 - **Evidence so far:** a script that matched each interaction rule's selector
   against the rendered back side found 0 elements for `.show-on-hover` in these
   two designs; layer 1 measures no style change on hovering their picture.
-- **Settles it:** Avi decides whether the picture should react to hover there.
+- **Settles it:** research issue #48 (selector-match test with control, and history), then Avi decides whether the picture should react to hover there.
 - **Blocks:** nothing.
 - **Outcome:** —
